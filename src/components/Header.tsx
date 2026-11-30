@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import KWoCLogo from "../assets/kwoc_logo.png";
+import KWoCLogo from "../assets/kwoc_logo.webp";
 import sunIcon from "../assets/sun.svg";
 import moonIcon from "../assets/moon.svg";
 import "../styles/header.css";
