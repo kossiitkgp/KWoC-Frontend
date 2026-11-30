@@ -419,9 +419,9 @@ html[data-theme="day"] .tl {
   .tl-card:nth-of-type(even) {
     left: 6.2%;
     right: auto;
-    top: auto;
-    bottom: 12%;
-    margin: 0;
+    top: 60%;
+    bottom: auto;
+    margin: -100px 0 0;
     width: min(540px, calc(100vw - 12.4%));
   }
 }
@@ -442,6 +442,9 @@ html[data-theme="day"] .tl {
   .tl-card,
   .tl-card:nth-of-type(even) {
     left: 4%;
+    top: 55%;
+    bottom: auto;
+    margin: -100px 0 0;
     width: 92%;
     padding: 20px 20px;
     grid-template-columns: 12px minmax(0, 1fr);
