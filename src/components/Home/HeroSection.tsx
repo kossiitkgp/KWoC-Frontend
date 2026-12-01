@@ -1,19 +1,36 @@
+import { useTheme } from "../ThemeContext";
 import Button from "../Button";
 import "../../styles/Home/hero.css";
 import { useAuthContext } from "../../util/auth";
 import {
   DISCORD_INVITE,
   GITHUB_OAUTH_URL,
-  MENTOR_MANUAL,
-  STUDENT_MANUAL,
+  MENTOR_MANUAL_DARK,
+  MENTOR_MANUAL_LIGHT,
+  STUDENT_MANUAL_DARK,
+  STUDENT_MANUAL_LIGHT,
 } from "../../util/constants";
 import { UserType } from "../../util/types";
 
 const REGISTRATIONS_OPEN = import.meta.env.VITE_REGISTRATIONS_OPEN === "true";
 const MENTOR_REG_OPEN = import.meta.env.VITE_MENTOR_REG_OPEN === "true";
 
+const MANUALS = {
+  student: {
+    title: "Student's Manual",
+    dark: STUDENT_MANUAL_DARK,
+    light: STUDENT_MANUAL_LIGHT,
+  },
+  mentor: {
+    title: "Mentor's Manual",
+    dark: MENTOR_MANUAL_DARK,
+    light: MENTOR_MANUAL_LIGHT,
+  },
+} as const;
+
 function HeroSection() {
   const auth = useAuthContext();
+  const { theme } = useTheme();
 
   const handleLogin = (userType: string) => {
     auth.setUserType(userType as UserType);
@@ -22,13 +39,13 @@ function HeroSection() {
 
   return (
     <div className="hero">
-      <div className="quote">"For the love of open source"</div>
+      <div className="quote">"A winter worth committing to."</div>
       <div className="title">
         Kharagpur{" "}
         <span className="highlight">
           Winter <br /> of Code
         </span>{" "}
-        2025
+        2026
       </div>
 
       <div className="actions">
@@ -62,12 +79,13 @@ function HeroSection() {
 
       {/* manual links */}
       <div className="manual-links">
-        <a href={STUDENT_MANUAL} target="_blank" rel="noreferrer">
-          Student Manual
-        </a>
-        <a href={MENTOR_MANUAL} target="_blank" rel="noreferrer">
-          Mentor Manual
-        </a>
+        {Object.values(MANUALS).map((manual) => (
+          <a key={manual.title} className="manual-link"
+            href={theme === "day" ? manual.light : manual.dark}
+            target="_blank" rel="noreferrer">
+            {manual.title}
+          </a>
+        ))}
       </div>
 
       {/* discord */}
