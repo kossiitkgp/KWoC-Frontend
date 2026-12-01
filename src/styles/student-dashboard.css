@@ -159,7 +159,10 @@
       color: var(--muted);
       font-size: 16px;
       line-height: 1.45;
-      transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+      transition:
+        color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
 
       & .resource-link-content {
         display: flex;

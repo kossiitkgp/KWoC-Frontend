@@ -7,7 +7,12 @@ import "../styles/faq.css";
 
 function SnowflakeIcon() {
   return (
-    <img src={snowflakeIcon} className="faqSnowflake" alt="" aria-hidden="true" />
+    <img
+      src={snowflakeIcon}
+      className="faqSnowflake"
+      alt=""
+      aria-hidden="true"
+    />
   );
 }
 
@@ -33,7 +38,9 @@ function FAQPage() {
     <div className="faqPage">
       <div className="faqContainer">
         <h1 className="faqHeading">Frequently Asked Questions</h1>
-        <p className="faqSubtitle">Wanna ask us a question? Check these first.</p>
+        <p className="faqSubtitle">
+          Wanna ask us a question? Check these first.
+        </p>
 
         <div className="faqSearchWrap">
           <svg

@@ -27,7 +27,7 @@
     font-weight: 500;
     letter-spacing: 0.42em;
     color: var(--accent);
-    opacity: 1.00;
+    opacity: 1;
   }
 
   & .footer-divider {

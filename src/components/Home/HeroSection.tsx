@@ -80,9 +80,13 @@ function HeroSection() {
       {/* manual links */}
       <div className="manual-links">
         {Object.values(MANUALS).map((manual) => (
-          <a key={manual.title} className="manual-link"
+          <a
+            key={manual.title}
+            className="manual-link"
             href={theme === "day" ? manual.light : manual.dark}
-            target="_blank" rel="noreferrer">
+            target="_blank"
+            rel="noreferrer"
+          >
             {manual.title}
           </a>
         ))}

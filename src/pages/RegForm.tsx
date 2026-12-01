@@ -14,7 +14,8 @@ function RegForm({ isStudent }: { isStudent: boolean }) {
   const userType = isStudent ? "student" : "mentor";
 
   const [isRegistering, setIsRegistering] = useState(false);
-  const registrationsOpen = import.meta.env.VITE_REGISTRATIONS_OPEN === "true" ||
+  const registrationsOpen =
+    import.meta.env.VITE_REGISTRATIONS_OPEN === "true" ||
     (!isStudent && import.meta.env.VITE_MENTOR_REG_OPEN === "true");
 
   useEffect(() => {

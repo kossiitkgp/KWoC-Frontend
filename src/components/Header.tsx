@@ -22,12 +22,7 @@ export function ThemeButton() {
       aria-label={`Switch to ${theme === "night" ? "day" : "night"} theme`}
       title="Switch day/night"
     >
-      <img
-        src={icon}
-        className="theme-toggle-icon"
-        alt=""
-        aria-hidden="true"
-      />
+      <img src={icon} className="theme-toggle-icon" alt="" aria-hidden="true" />
     </button>
   );
 }

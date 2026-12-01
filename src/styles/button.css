@@ -10,7 +10,9 @@
   font-weight: 700;
   cursor: pointer;
   text-decoration: none;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
 
   &:hover:not(:disabled) {
     transform: translateY(-2px);

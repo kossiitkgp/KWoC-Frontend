@@ -56,7 +56,9 @@
   padding: 0 18px 0 44px;
   border-radius: 6px;
   outline: none;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
 
   &::placeholder {
     color: var(--muted);

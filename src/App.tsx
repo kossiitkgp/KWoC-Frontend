@@ -27,7 +27,9 @@ function ScrollToHash() {
   useEffect(() => {
     if (pathname.toLowerCase().replace(/\/+$/, "") === "/timeline") return;
     if (hash) {
-      document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth" });
+      document
+        .getElementById(hash.slice(1))
+        ?.scrollIntoView({ behavior: "smooth" });
     } else {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     }

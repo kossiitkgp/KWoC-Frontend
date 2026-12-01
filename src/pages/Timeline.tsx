@@ -119,13 +119,18 @@ export default function Timeline() {
     const loop = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
-      cur = reduce ? target : cur + (target - cur) * (1 - Math.exp(-dt * FOLLOW_RATE));
+      cur = reduce
+        ? target
+        : cur + (target - cur) * (1 - Math.exp(-dt * FOLLOW_RATE));
       if (Math.abs(target - cur) < 0.00005) cur = target;
       render(cur);
       raf = requestAnimationFrame(loop);
     };
 
-    const scrollRange = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+    const scrollRange = Math.max(
+      0,
+      document.documentElement.scrollHeight - innerHeight,
+    );
     target = cur = eventProgress();
     window.scrollTo({ top: target * scrollRange, behavior: "instant" });
     render(cur);
