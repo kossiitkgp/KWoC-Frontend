@@ -9,7 +9,7 @@ const times = milestones.map(({ date }) =>
 const start = times[0];
 const end = times[times.length - 1] + day; // Include results day.
 const stops = [...times, end].map((time) => (time - start) / (end - start));
-export const CAMERA_END = STAGES + 1.05; // Final reveal, with no travel beyond it.
+export const CAMERA_END = STAGES - 1 + 0.35;
 const positions = milestones.map((_, i) => i + 0.35).concat(CAMERA_END);
 const segmentEase = cubicBezier(0.42, 0, 0.58, 1);
 export const FOLLOW_RATE = 8;
@@ -37,6 +37,3 @@ export function cameraDistance(progress: number) {
     positions[i] + segmentEase(fraction) * (positions[next] - positions[i])
   );
 }
-
-export const VOID_START = STAGES + 0.6;
-export const VOID_RANGE = CAMERA_END - VOID_START;

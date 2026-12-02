@@ -1,22 +1,15 @@
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import Button from "../components/Button";
 import { ThemeButton } from "../components/Header";
-import Scene from "../components/Scene";
+import TimelineScene from "../components/TimelineScene";
 import Snow from "../components/Snow";
-import {
-  cardVisibility,
-  clamp,
-  layerPose,
-  thanksVisibility,
-} from "../data/journey";
+import { cardVisibility, clamp, STAGES } from "../data/journey";
+import { TIMELINE_FRAME_COUNT } from "../data/sceneImages";
 import { milestones } from "../data/timeline";
 import {
   cameraDistance,
   currentMilestoneIndex,
-  eventProgress,
   FOLLOW_RATE,
-  VOID_RANGE,
-  VOID_START,
 } from "../data/timelineConfig";
 import "../styles/timeline-page.css";
 
@@ -39,13 +32,11 @@ export default function Timeline() {
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const eventRefs = useRef<(HTMLLIElement | null)[]>([]);
   const overviewProgressRef = useRef<HTMLSpanElement>(null);
-  const thanksRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
-  const voidRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    const layers: HTMLElement[] = Array.from(
-      stageRef.current!.querySelectorAll<HTMLElement>(".layer"),
+    const frames: HTMLElement[] = Array.from(
+      stageRef.current!.querySelectorAll<HTMLElement>(".tl-frame"),
     );
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -53,7 +44,9 @@ export default function Timeline() {
       cur = 0,
       raf = 0,
       last = performance.now(),
-      displayedMilestoneIndex = -1;
+      displayedMilestoneIndex = -1,
+      displayedFrame = -1,
+      displayedFrameMix = -1;
 
     const readScroll = () => {
       const max = document.documentElement.scrollHeight - innerHeight;
@@ -62,18 +55,32 @@ export default function Timeline() {
 
     const render = (p: number) => {
       const c = cameraDistance(p);
-      const voidK = clamp((c - VOID_START) / VOID_RANGE);
 
-      for (const el of layers) {
-        const idx = Number(el.dataset.index);
-        const pose = layerPose(idx, c);
-        el.style.transform = pose.transform;
-        el.style.visibility = pose.hidden ? "hidden" : "visible";
-        const fade = idx === 2 ? 1 - clamp((pose.q - 0.3) / 0.7) : 1;
-        el.style.opacity = idx <= 2 ? String((1 - voidK) * fade) : "1";
+      const framePos = clamp(
+        ((c - 0.35) / Math.max(1, STAGES - 1)) * (TIMELINE_FRAME_COUNT - 1),
+        0,
+        TIMELINE_FRAME_COUNT - 1,
+      );
+      const frameBase = Math.min(
+        TIMELINE_FRAME_COUNT - 1,
+        Math.floor(framePos),
+      );
+      const frameMix = framePos - frameBase;
+
+      if (
+        frameBase !== displayedFrame ||
+        Math.abs(frameMix - displayedFrameMix) > 0.002
+      ) {
+        for (const el of frames) {
+          const idx = Number(el.dataset.frame);
+          const opacity =
+            idx === frameBase ? 1 : idx === frameBase + 1 ? frameMix : 0;
+          el.style.opacity = String(opacity);
+          el.style.visibility = opacity > 0.001 ? "visible" : "hidden";
+        }
+        displayedFrame = frameBase;
+        displayedFrameMix = frameMix;
       }
-
-      if (voidRef.current) voidRef.current.style.opacity = String(voidK);
 
       milestones.forEach((_, i) => {
         const el = cardRefs.current[i];
@@ -106,14 +113,6 @@ export default function Timeline() {
 
       if (hintRef.current)
         hintRef.current.style.opacity = String(1 - clamp(p / 0.015));
-
-      if (thanksRef.current) {
-        const tk = thanksVisibility(c);
-        thanksRef.current.inert = tk <= 0.6;
-        thanksRef.current.style.opacity = String(tk);
-        thanksRef.current.style.transform = `translate3d(-50%, calc(-50% + ${(1 - tk) * 24}px), 0)`;
-        thanksRef.current.style.pointerEvents = tk > 0.6 ? "auto" : "none";
-      }
     };
 
     const loop = (now: number) => {
@@ -127,12 +126,8 @@ export default function Timeline() {
       raf = requestAnimationFrame(loop);
     };
 
-    const scrollRange = Math.max(
-      0,
-      document.documentElement.scrollHeight - innerHeight,
-    );
-    target = cur = eventProgress();
-    window.scrollTo({ top: target * scrollRange, behavior: "instant" });
+    target = cur = 0;
+    window.scrollTo({ top: 0, behavior: "instant" });
     render(cur);
     addEventListener("scroll", readScroll, { passive: true });
     addEventListener("resize", readScroll);
@@ -148,10 +143,9 @@ export default function Timeline() {
   return (
     <div className="tl">
       <div className="tl-fixed">
-        <Scene ref={stageRef} />
+        <TimelineScene stageRef={stageRef} />
         <div className="veil" />
         <Snow paused={matchMedia("(prefers-reduced-motion: reduce)").matches} />
-        <div className="tl-void" ref={voidRef} aria-hidden="true" />
 
         <header className="tl-top">
           <Button variant="secondary" to="/">
@@ -231,19 +225,6 @@ export default function Timeline() {
             </div>
           </article>
         ))}
-
-        <div className="tl-thanks" ref={thanksRef}>
-          <h2>
-            Thank <span>you.</span>
-          </h2>
-          <p>
-            See you this winter — keep learning, building, and contributing to
-            open source.
-          </p>
-          <Button variant="secondary" to="/">
-            ← Back to Home
-          </Button>
-        </div>
       </div>
       <div className="tl-spacer" aria-hidden="true" />
       <div className="tl-curtain" aria-hidden="true" />

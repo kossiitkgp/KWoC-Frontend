@@ -6,7 +6,7 @@ import { ROUTER_PATHS } from "./util/constants";
 import { ThemeProvider } from "./components/ThemeContext";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
-import Scene from "./components/Scene";
+import SceneImage from "./components/SceneImage";
 import Snow from "./components/Snow";
 import Home from "./pages/Home";
 import TimelinePage from "./pages/Timeline";
@@ -48,7 +48,7 @@ function AppShell() {
       <ScrollToHash />
       {!isTimeline && (
         <div className="winter-bg" aria-hidden="true">
-          <Scene />
+          <SceneImage />
           <div className="veil" />
           <Snow paused={reducedMotion} />
         </div>

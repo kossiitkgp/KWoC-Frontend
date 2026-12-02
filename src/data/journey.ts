@@ -10,7 +10,8 @@ import { milestones } from "./timeline";
  *   - then dune j drops down and sideways past the camera, revealing dune j+1,
  *     which has been growing closer the whole time and is now the new foreground.
  * Nearer layers have a larger zoom rate (parallax), so they always move faster than the ones behind.
- * The last dune stays underfoot at the foot of the mountain (c = DUNES), then passes to reveal the mountain for any remaining stage before the scene dissolves into the void.
+ * The last dune stays underfoot at the foot of the mountain (c = DUNES), and the
+ * timeline ends on the final milestone card.
  */
 export const DUNES = 6;
 export const STAGES = milestones.length;

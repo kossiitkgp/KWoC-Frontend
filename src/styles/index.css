@@ -97,6 +97,60 @@ input:focus-visible {
   will-change: transform;
 }
 
+.scene-photo,
+.tl-frame img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.tl-frame {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity;
+}
+
+.scene-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px;
+  text-align: center;
+  font-size: clamp(11px, 1.2vw, 16px);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(214, 235, 255, 0.5);
+  background: linear-gradient(180deg, #0a2a52 0%, #061c37 100%);
+}
+
+.scene-placeholder code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(10px, 0.95vw, 13px);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: inherit;
+  opacity: 0.72;
+}
+
+html[data-theme="day"] .scene-placeholder {
+  color: rgba(11, 52, 68, 0.5);
+  background: linear-gradient(180deg, #b8dce6 0%, #e4f1f3 100%);
+}
+
 .veil {
   position: absolute;
   inset: 0;
@@ -184,6 +238,28 @@ html[data-theme="day"] .veil {
     display: block;
     width: 100%;
     height: auto;
+  }
+
+  .scene-photo,
+  .tl-frame img {
+    inset: auto auto 0 0;
+    width: 100%;
+    height: auto;
+  }
+
+  .tl-frame {
+    inset: auto auto 0 0;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1660 / 928;
+  }
+
+  html[data-theme="night"] .scene-placeholder {
+    background: linear-gradient(180deg, #020f2b 0%, #031d3e 100%);
+  }
+
+  html[data-theme="day"] .scene-placeholder {
+    background: linear-gradient(180deg, #9fc6d2 0%, #b1d4dd 100%);
   }
 }
 

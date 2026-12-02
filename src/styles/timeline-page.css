@@ -1,10 +1,5 @@
 .tl {
   background: var(--page);
-  --void: #01040a;
-}
-
-html[data-theme="day"] .tl {
-  --void: #eaf3f5;
 }
 
 .tl-fixed {
@@ -327,51 +322,6 @@ html[data-theme="day"] .tl {
   color: var(--muted);
   font-size: 15px;
   line-height: 1.55;
-}
-
-.tl-thanks {
-  position: absolute;
-  z-index: 4;
-  left: 50%;
-  top: 50%;
-  width: min(480px, calc(100vw - 12.4%));
-  padding: 28px 32px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--panel);
-  backdrop-filter: blur(14px);
-  text-align: center;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate3d(-50%, -50%, 0);
-  will-change: transform, opacity;
-}
-
-.tl-thanks h2 {
-  margin: 0 0 10px;
-  color: var(--ink);
-  font-size: clamp(32px, 4vw, 48px);
-  letter-spacing: -0.05em;
-}
-
-.tl-thanks h2 span {
-  color: var(--accent);
-}
-
-.tl-thanks p {
-  margin: 0 0 22px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.6;
-}
-
-.tl-void {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(ellipse at 50% 55%, #0a1630 0%, var(--void) 70%);
 }
 
 .tl-curtain {
