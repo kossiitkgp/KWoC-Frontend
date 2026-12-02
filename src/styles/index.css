@@ -254,12 +254,8 @@ html[data-theme="day"] .veil {
     aspect-ratio: 1660 / 928;
   }
 
-  html[data-theme="night"] .scene-placeholder {
-    background: linear-gradient(180deg, #020f2b 0%, #031d3e 100%);
-  }
-
-  html[data-theme="day"] .scene-placeholder {
-    background: linear-gradient(180deg, #9fc6d2 0%, #b1d4dd 100%);
+  .scene-placeholder {
+    display: none;
   }
 }
 
