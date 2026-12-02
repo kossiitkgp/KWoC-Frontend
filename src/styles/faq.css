@@ -108,7 +108,6 @@
   opacity: 0.85;
 }
 
-/* The icons are light-coloured SVGs, so flip them on the light theme. */
 html[data-theme="day"] .faqSnowflake,
 html[data-theme="day"] .faqToggle {
   filter: invert(1);
