@@ -1,16 +1,13 @@
 import { milestones } from "./timeline";
 
 /**
- * The "flying over the dunes" choreography. Pure functions, no DOM.
+ * Sequential scene animation.
  *
- * Camera distance c runs 0 .. DUNES * strength for the full journey (c = scroll progress x DUNES x strength).
- * Stage j (0 = nearest dune) occupies c in [j, j+1):
- *   - the visitor is standing on dune j, and milestone j is shown,
- *   - trees on that dune slide sideways out of view first,
- *   - then dune j drops down and sideways past the camera, revealing dune j+1,
- *     which has been growing closer the whole time and is now the new foreground.
- * Nearer layers have a larger zoom rate (parallax), so they always move faster than the ones behind.
- * The last dune stays underfoot at the foot of the mountain (c = DUNES), then passes to reveal the mountain for any remaining stage before the scene dissolves into the void.
+ * Only the currently active group of SVG layers moves.
+ * Layers belonging to future stages remain completely stationary.
+ *
+ * This reduces continuously changing SVG transforms throughout
+ * the scene while preserving the original transition curves.
  */
 export const DUNES = 6;
 export const STAGES = milestones.length;
@@ -55,8 +52,17 @@ const cardEase = cubicBezier(0.42, 0, 0.58, 1);
 const easedRange = (start: number, end: number, c: number) =>
   cardEase(clamp((c - start) / (end - start)));
 
+/**
+ * Motion specification.
+ * activeFrom: Camera distance at which the layer starts moving.
+ * zoom: Parallax zoom coefficient.
+ * exit: Exit animation interval.
+ * dx / dy: Exit direction and displacement.
+ * boost: Additional exit scaling.
+ */
 type Spec = {
   zoom: number;
+  activeFrom?: number;
   exit?: [number, number];
   dx?: number;
   dy?: number;
@@ -73,6 +79,11 @@ const DUNE_STAGES = [
   { idx: 3, ridge: 0.45, dir: 1 }, // dune-01 back-right
 ];
 // Things standing on a dune leave sideways with it: [layer idx, stage, direction]
+
+/**
+ * Objects attached to individual dunes.
+ * [layer index, stage, exit direction]
+ */
 const TREES: [number, number, number][] = [
   [16, 0, -1],
   [17, 0, 1], // foreground trees
@@ -89,16 +100,32 @@ const zoomOf = (idx: number) => 0.015 + 0.1 * (idx / 17) ** 2; // nearer = faste
 
 const SPECS: Record<number, Spec> = (() => {
   const s: Record<number, Spec> = {
-    0: { zoom: 0.004 }, // sky
-    1: { zoom: 0.006 }, // moon / sun
+    /**
+     * Background layers.
+     *
+     * These remain stationary throughout the dune journey.
+     */
+    0: { zoom: 0, }, // sky
+    1: { zoom: 0, }, // moon / sun
+    /**
+     * Mountains.
+     *
+     * Stay stationary until the milestone sequence finishes.
+     * Only then begin approaching and exiting.
+     */
     2: {
       zoom: 0.16,
+      activeFrom: STAGES,
       exit: [STAGES + 0.5, STAGES + 1.7],
       dx: -0.2,
       dy: 0.95,
       boost: 1,
-    }, // mountains: grow, then pass
+    },
   };
+
+  /**
+   * Each dune starts moving only when its stage becomes active.
+   */
   DUNE_STAGES.forEach(({ idx, ridge, dir }, j) => {
     const zoom = zoomOf(idx);
     const boost = 1.2 - 0.12 * j;
@@ -108,31 +135,61 @@ const SPECS: Record<number, Spec> = (() => {
     const ridgeOnScreen = ORIGIN.y + (ridge - ORIGIN.y) * endScale;
     s[idx] = {
       zoom,
+      activeFrom: j, // Only this dune's stage activates its motion.
       exit,
       boost,
       dx: dir * 0.4 * boost,
       dy: 1 - ridgeOnScreen + 0.1,
     };
   });
-  for (const [idx, j, dir] of TREES)
+
+  /**
+   * They activate with the dune to which they belong,
+   * rather than moving throughout the entire journey.
+   */
+  for (const [idx, j, dir] of TREES) {
+    const exit: [number, number] = [
+      j + 0.3,
+      j + 0.85,
+    ];
+
     s[idx] = {
       zoom: zoomOf(idx),
-      exit: [j + 0.3, j + 0.85],
+
+      activeFrom: j,
+
+      exit,
+
       dx: dir * 0.75,
       dy: 0.12,
     };
+  }
   return s;
 })();
 
 /** CSS transform for layer `idx` at camera distance c. `hidden` once it has fully left the view. */
 export function layerPose(idx: number, c: number) {
   const sp = SPECS[idx] ?? { zoom: 0 };
+  // Determine the active motion interval.
+  
+  const activeFrom = sp.activeFrom ?? 0;
+  const activeUntil = sp.exit?.[1] ?? activeFrom + 1;
+  const activeDuration = Math.max(activeUntil - activeFrom, Number.EPSILON);
+
+  /**
+   * Stage-local progress.
+   * Before the stage: 0
+   * During the stage: 0 -> 1
+   * After the stage: 1 (frozen)
+   */
+  const progress = clamp((c - activeFrom) / activeDuration);
+
   const q = sp.exit
     ? ease(clamp((c - sp.exit[0]) / (sp.exit[1] - sp.exit[0])))
     : 0;
   const x = q * (sp.dx ?? 0) * 100;
   const y = q * (sp.dy ?? 0) * 100;
-  const scale = (1 + sp.zoom * c) * (1 + q * (sp.boost ?? 0));
+  const scale = (1 + sp.zoom * activeUntil * progress) * (1 + q * (sp.boost ?? 0));
   return {
     transform: `translate3d(${x}%,${y}%,0) scale(${scale})`,
     hidden: q >= 1,
