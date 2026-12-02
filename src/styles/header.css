@@ -67,6 +67,11 @@
   }
 }
 
+/* The icons are light-coloured SVGs, so flip them on the light theme. */
+html[data-theme="day"] .theme-toggle-icon {
+  filter: invert(1);
+}
+
 @media (max-width: 768px) {
   .header {
     padding: 14px 20px;
