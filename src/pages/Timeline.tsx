@@ -49,42 +49,79 @@ export default function Timeline() {
     );
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    let target = 0,
-      cur = 0,
-      raf = 0,
-      last = performance.now(),
-      displayedMilestoneIndex = -1;
+    let target = 0;
+    let cur = 0;
+    let raf = 0;
+    let running = false;
+    let last = performance.now();
+    let displayedMilestoneIndex = -1;
+
+    // Cache previous styles to avoid unnecessary DOM updates.
+    const layerCache = new WeakMap<HTMLElement, string>();
+    const cardCache = new WeakMap<HTMLElement, string>();
 
     const readScroll = () => {
       const max = document.documentElement.scrollHeight - innerHeight;
       target = max > 0 ? clamp(scrollY / max) : 0;
+      if (reduce) {
+        cur = target;
+        render(cur);
+      } else {
+        startLoop();
+      }
     };
 
     const render = (p: number) => {
       const c = cameraDistance(p);
       const voidK = clamp((c - VOID_START) / VOID_RANGE);
 
+      // Update SVG layers only when their actual styles change.
       for (const el of layers) {
         const idx = Number(el.dataset.index);
         const pose = layerPose(idx, c);
-        el.style.transform = pose.transform;
-        el.style.visibility = pose.hidden ? "hidden" : "visible";
+
         const fade = idx === 2 ? 1 - clamp((pose.q - 0.3) / 0.7) : 1;
-        el.style.opacity = idx <= 2 ? String((1 - voidK) * fade) : "1";
+        const opacity = idx <= 2 ? (1 - voidK) * fade : 1;
+        const visibility = pose.hidden ? "hidden" : "visible";
+        const state = `${pose.transform}|${visibility}|${opacity}`;
+
+        if (layerCache.get(el) !== state) {
+          el.style.transform = pose.transform;
+          el.style.visibility = visibility;
+          el.style.opacity = String(opacity);
+          layerCache.set(el, state);
+        }
       }
 
-      if (voidRef.current) voidRef.current.style.opacity = String(voidK);
+      // Update void only when its opacity changes.
+      if (voidRef.current) {
+        const opacity = String(voidK);
+        if (voidRef.current.style.opacity !== opacity) {
+          voidRef.current.style.opacity = opacity;
+        }
+      }
 
+      // Update milestone cards only when their styles change.
       milestones.forEach((_, i) => {
         const el = cardRefs.current[i];
         if (!el) return;
         const k = cardVisibility(i, c) * clamp(p / 0.015);
-        el.inert = k <= 0.6;
-        el.style.opacity = String(k);
-        el.style.transform = `translate3d(0,${(1 - k) * 24}px,0)`;
-        el.style.pointerEvents = k > 0.6 ? "auto" : "none";
+        const opacity = String(k);
+        const transform = `translate3d(0,${(1 - k) * 24}px,0)`;
+        const pointerEvents = k > 0.6 ? "auto" : "none";
+        const inert = k <= 0.6;
+        const state = `${opacity}|${transform}|${pointerEvents}|${inert}`;
+
+        if (cardCache.get(el) !== state) {
+          el.inert = inert;
+          el.style.opacity = opacity;
+          el.style.transform = transform;
+          el.style.pointerEvents = pointerEvents;
+          cardCache.set(el, state);
+        }
       });
 
+      // Update overview only when the active milestone changes.
       const activeIndex = currentMilestoneIndex(p);
       if (activeIndex !== displayedMilestoneIndex) {
         eventRefs.current.forEach((item, i) => {
@@ -92,54 +129,99 @@ export default function Timeline() {
           const isCurrent = i === activeIndex;
           item.classList.toggle("is-current", isCurrent);
           item.classList.toggle("is-complete", i < activeIndex);
-          if (isCurrent) item.setAttribute("aria-current", "step");
-          else item.removeAttribute("aria-current");
+          if (isCurrent) {
+            item.setAttribute("aria-current", "step");
+          } else {
+            item.removeAttribute("aria-current");
+          }
         });
 
         if (overviewProgressRef.current) {
-          const progress =
-            milestones.length > 1 ? activeIndex / (milestones.length - 1) : 1;
+          const progress = milestones.length > 1 ? activeIndex / (milestones.length - 1) : 1;
           overviewProgressRef.current.style.transform = `scaleX(${progress})`;
         }
         displayedMilestoneIndex = activeIndex;
       }
 
-      if (hintRef.current)
-        hintRef.current.style.opacity = String(1 - clamp(p / 0.015));
+      // Initial scroll hint.
+      if (hintRef.current) {
+        const opacity = String(1 - clamp(p / 0.015));
+        if (hintRef.current.style.opacity !== opacity) {
+          hintRef.current.style.opacity = opacity;
+        }
+      }
 
+      // Final Thank You message.
       if (thanksRef.current) {
         const tk = thanksVisibility(c);
-        thanksRef.current.inert = tk <= 0.6;
-        thanksRef.current.style.opacity = String(tk);
-        thanksRef.current.style.transform = `translate3d(-50%, calc(-50% + ${(1 - tk) * 24}px), 0)`;
-        thanksRef.current.style.pointerEvents = tk > 0.6 ? "auto" : "none";
+        const opacity = String(tk);
+        const transform = `translate3d(-50%, calc(-50% + ${(1 - tk) * 24}px), 0)`;
+        const pointerEvents = tk > 0.6 ? "auto" : "none";
+        const inert = tk <= 0.6;
+        const state = `${opacity}|${transform}|${pointerEvents}|${inert}`;
+
+        if (cardCache.get(thanksRef.current) !== state) {
+          thanksRef.current.inert = inert;
+          thanksRef.current.style.opacity = opacity;
+          thanksRef.current.style.transform = transform;
+          thanksRef.current.style.pointerEvents = pointerEvents;
+          cardCache.set(thanksRef.current, state);
+        }
       }
     };
 
-    const loop = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 0.05);
-      last = now;
-      cur = reduce
-        ? target
-        : cur + (target - cur) * (1 - Math.exp(-dt * FOLLOW_RATE));
-      if (Math.abs(target - cur) < 0.00005) cur = target;
-      render(cur);
+    // Start animation only when necessary.
+    const startLoop = () => {
+      if (running || reduce) return;
+      running = true;
+      last = performance.now();
       raf = requestAnimationFrame(loop);
     };
 
+    // Smooth scrolling animation.
+    const loop = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      cur = cur + (target - cur) * (1 - Math.exp(-dt * FOLLOW_RATE));
+      const settled = Math.abs(target - cur) < 0.00005;
+      if (settled) {
+        cur = target;
+      }
+
+      render(cur);
+
+      if (settled) {
+        // Stop requesting frames when scrolling has settled.
+        running = false;
+        raf = 0;
+      } else {
+        raf = requestAnimationFrame(loop);
+      }
+    };
+
+    // Restore the current timeline position.
     const scrollRange = Math.max(
       0,
       document.documentElement.scrollHeight - innerHeight,
     );
     target = cur = eventProgress();
-    window.scrollTo({ top: target * scrollRange, behavior: "instant" });
+    window.scrollTo({top: target * scrollRange, behavior: "instant"});
+
+    // Render initial state once.
     render(cur);
-    addEventListener("scroll", readScroll, { passive: true });
+
+    // Start animation only in response to user interaction.
+    addEventListener("scroll", readScroll, {
+      passive: true,
+    });
+
     addEventListener("resize", readScroll);
-    raf = requestAnimationFrame(loop);
 
     return () => {
-      cancelAnimationFrame(raf);
+      if (raf) cancelAnimationFrame(raf);
+
+      running = false;
+
       removeEventListener("scroll", readScroll);
       removeEventListener("resize", readScroll);
     };

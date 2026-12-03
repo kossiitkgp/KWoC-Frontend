@@ -101,22 +101,45 @@ input:focus-visible {
   position: absolute;
   inset: 0;
   z-index: -3;
+  pointer-events: none;
+}
+
+/* Each theme owns a veil layer so they cross-fade together with the scene
+   instead of the overlay snapping when the theme attribute changes. */
+.veil::before,
+.veil::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.65s ease;
+}
+
+.veil::after {
   background: linear-gradient(
       180deg,
       rgba(2, 19, 42, 0.52),
       rgba(6, 28, 55, 0.35)
     ),
     linear-gradient(90deg, rgba(3, 22, 45, 0.25), transparent 70%);
-  pointer-events: none;
+  opacity: 1;
 }
 
-html[data-theme="day"] .veil {
+.veil::before {
   background: linear-gradient(
       180deg,
       rgba(238, 249, 250, 0.35),
       rgba(228, 241, 243, 0.3)
     ),
     linear-gradient(90deg, rgba(234, 246, 249, 0.23), transparent 70%);
+  opacity: 0;
+}
+
+html[data-theme="day"] .veil::before {
+  opacity: 1;
+}
+
+html[data-theme="day"] .veil::after {
+  opacity: 0;
 }
 
 #snow {
@@ -169,13 +192,15 @@ html[data-theme="day"] .veil {
     transform: none;
   }
 
-  /* Extend the sky behind the landscape, matching the SVG's exact top-edge colour. */
-  html[data-theme="day"] .theme.active {
-    background: linear-gradient(180deg, #9fc6d2 0%, #b1d4dd 100%);
+  /* Extend the sky behind the bottom-anchored landscape. A solid colour equal
+     to each SVG's exact top-edge colour keeps the join seamless and stays
+     stable while the two themes cross-fade, so nothing jumps on theme change. */
+  .theme.theme-day {
+    background: #b1d4dd;
   }
 
-  html[data-theme="night"] .theme.active {
-    background: linear-gradient(180deg, #020f2b 0%, #031d3e 100%);
+  .theme.theme-night {
+    background: #031d3e;
   }
 
   /* Preserve the SVG aspect ratio and align every scene layer to the bottom. */
@@ -188,8 +213,13 @@ html[data-theme="day"] .veil {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
+  }
+
+  * {
     scroll-behavior: auto !important;
   }
 }

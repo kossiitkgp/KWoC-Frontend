@@ -108,6 +108,11 @@
   opacity: 0.85;
 }
 
+html[data-theme="day"] .faqSnowflake,
+html[data-theme="day"] .faqToggle {
+  filter: invert(1);
+}
+
 .faqQuestion h3 {
   margin: 0;
   font-size: 1.08rem;

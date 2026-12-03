@@ -11,7 +11,10 @@ const Scene = forwardRef<HTMLDivElement>(function Scene(_, ref) {
     <div className="scene" aria-hidden="true">
       <div className="stage" ref={ref}>
         {themes.map((t) => (
-          <div key={t} className={"theme" + (t === theme ? " active" : "")}>
+          <div
+            key={t}
+            className={`theme theme-${t}${t === theme ? " active" : ""}`}
+          >
             {layerFiles(t).map((f, i) => (
               <img
                 key={f}

@@ -67,6 +67,15 @@
   }
 }
 
+html[data-theme="day"] .theme-toggle-icon,
+.theme-toggle:hover .theme-toggle-icon {
+  filter: invert(1);
+}
+
+html[data-theme="day"] .theme-toggle:hover .theme-toggle-icon {
+  filter: none;
+}
+
 @media (max-width: 768px) {
   .header {
     padding: 14px 20px;
