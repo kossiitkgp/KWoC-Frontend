@@ -137,7 +137,8 @@ export default function Timeline() {
         });
 
         if (overviewProgressRef.current) {
-          const progress = milestones.length > 1 ? activeIndex / (milestones.length - 1) : 1;
+          const progress =
+            milestones.length > 1 ? activeIndex / (milestones.length - 1) : 1;
           overviewProgressRef.current.style.transform = `scaleX(${progress})`;
         }
         displayedMilestoneIndex = activeIndex;
@@ -205,7 +206,7 @@ export default function Timeline() {
       document.documentElement.scrollHeight - innerHeight,
     );
     target = cur = eventProgress();
-    window.scrollTo({top: target * scrollRange, behavior: "instant"});
+    window.scrollTo({ top: target * scrollRange, behavior: "instant" });
 
     // Render initial state once.
     render(cur);

@@ -105,8 +105,8 @@ const SPECS: Record<number, Spec> = (() => {
      *
      * These remain stationary throughout the dune journey.
      */
-    0: { zoom: 0, }, // sky
-    1: { zoom: 0, }, // moon / sun
+    0: { zoom: 0 }, // sky
+    1: { zoom: 0 }, // moon / sun
     /**
      * Mountains.
      *
@@ -148,10 +148,7 @@ const SPECS: Record<number, Spec> = (() => {
    * rather than moving throughout the entire journey.
    */
   for (const [idx, j, dir] of TREES) {
-    const exit: [number, number] = [
-      j + 0.3,
-      j + 0.85,
-    ];
+    const exit: [number, number] = [j + 0.3, j + 0.85];
 
     s[idx] = {
       zoom: zoomOf(idx),
@@ -171,7 +168,7 @@ const SPECS: Record<number, Spec> = (() => {
 export function layerPose(idx: number, c: number) {
   const sp = SPECS[idx] ?? { zoom: 0 };
   // Determine the active motion interval.
-  
+
   const activeFrom = sp.activeFrom ?? 0;
   const activeUntil = sp.exit?.[1] ?? activeFrom + 1;
   const activeDuration = Math.max(activeUntil - activeFrom, Number.EPSILON);
@@ -189,7 +186,8 @@ export function layerPose(idx: number, c: number) {
     : 0;
   const x = q * (sp.dx ?? 0) * 100;
   const y = q * (sp.dy ?? 0) * 100;
-  const scale = (1 + sp.zoom * activeUntil * progress) * (1 + q * (sp.boost ?? 0));
+  const scale =
+    (1 + sp.zoom * activeUntil * progress) * (1 + q * (sp.boost ?? 0));
   return {
     transform: `translate3d(${x}%,${y}%,0) scale(${scale})`,
     hidden: q >= 1,
