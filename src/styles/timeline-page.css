@@ -392,12 +392,12 @@ html[data-theme="day"] .tl {
 
 @media (max-width: 850px) {
   .tl-overview {
-    top: 82px;
+    top: 92px;
     left: 4%;
     right: 4%;
     overflow-x: auto;
     overflow-y: hidden;
-    padding: 0 0 7px;
+    padding: 4px 0 7px;
     scrollbar-width: thin;
     scrollbar-color: var(--line) transparent;
   }
@@ -415,11 +415,16 @@ html[data-theme="day"] .tl {
     font-size: 10px;
   }
 
+  .tl-hint {
+    top: 55%;
+    transform: translateY(-55%);
+  }
+
   .tl-card,
   .tl-card:nth-of-type(even) {
     left: 6.2%;
     right: auto;
-    top: 60%;
+    top: 62%;
     bottom: auto;
     margin: -100px 0 0;
     width: min(540px, calc(100vw - 12.4%));
@@ -432,17 +437,24 @@ html[data-theme="day"] .tl {
   }
 
   .tl-overview {
-    top: 72px;
+    top: 82px;
   }
 
   .tl-overview-inner {
     min-width: 720px;
   }
 
+  .tl-hint {
+    left: 4%;
+    right: 4%;
+    top: 56%;
+    transform: translateY(-50%);
+  }
+
   .tl-card,
   .tl-card:nth-of-type(even) {
     left: 4%;
-    top: 55%;
+    top: 58%;
     bottom: auto;
     margin: -100px 0 0;
     width: 92%;
@@ -462,3 +474,5 @@ html[data-theme="day"] .tl {
     transition: none;
   }
 }
+
+
