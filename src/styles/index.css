@@ -87,6 +87,7 @@ input:focus-visible {
   opacity: 1;
 }
 
+/* Keep static SVGs out of dedicated GPU layers to avoid costly zoom repaints. */
 .layer {
   position: absolute;
   inset: 0;

@@ -18,6 +18,7 @@ html[data-theme="day"] .tl {
   height: 800svh;
 }
 
+/* Timeline layers animate on scroll, so promote them only on this page. */
 .tl .layer {
   transform-origin: 50% 55%;
   will-change: transform;
