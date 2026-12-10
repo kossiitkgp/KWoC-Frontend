@@ -20,6 +20,7 @@ html[data-theme="day"] .tl {
 
 .tl .layer {
   transform-origin: 50% 55%;
+  will-change: transform;
 }
 
 .tl-top {
