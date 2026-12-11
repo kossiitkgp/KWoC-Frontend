@@ -67,8 +67,8 @@ export const FAQs: FAQItem[] = [
   {
     question: "What is the last date of student registration?",
     answer: [
-      "'Early bird catches the worm'", // TODO UPDATE
-      `Students registration deadline is . The contribution chart goes live at the same time, so be quick.`,
+      "'Early bird catches the worm'",
+      `Students registration deadline is before the mid evaluations.`,
     ],
   },
   {
