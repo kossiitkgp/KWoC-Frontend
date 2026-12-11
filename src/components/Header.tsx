@@ -6,8 +6,8 @@ import "../styles/header.css";
 import Button from "./Button";
 import { FaArrowRight } from "react-icons/fa";
 import { useMediaQuery } from "react-responsive";
-import { FiMenu } from "react-icons/fi";
-import { useState } from "react";
+import { FiMenu, FiX } from "react-icons/fi";
+import { useEffect, useRef, useState } from "react";
 import { useAuthContext } from "../util/auth";
 import { useTheme } from "./ThemeContext";
 
@@ -30,19 +30,48 @@ export function ThemeButton() {
 function Header() {
   const isMobile = useMediaQuery({ query: "(max-width: 768px)" });
   const auth = useAuthContext();
+  const headerRef = useRef<HTMLDivElement>(null);
 
   const path = useLocation().pathname;
 
   const [menuOpen, setMenuOpen] = useState(false);
 
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [path, isMobile]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+      }
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [menuOpen]);
+
   return (
-    <div className="header">
+    <div className="header" ref={headerRef}>
       <Link to="/" className="header-logo">
         <img src={KWoCLogo} width={50} alt="KWoC" />
       </Link>
 
       {(!isMobile || menuOpen) && (
-        <div className="nav">
+        <div className="nav" id="primary-navigation">
           <Link
             to="/"
             className={`nav-link ${path === "/" ? "active" : ""}`}
@@ -92,10 +121,12 @@ function Header() {
           <button
             type="button"
             className="hamburger-menu"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Toggle menu"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="primary-navigation"
           >
-            <FiMenu size={20} />
+            {menuOpen ? <FiX size={20} /> : <FiMenu size={20} />}
           </button>
         )}
       </div>
