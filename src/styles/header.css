@@ -43,7 +43,8 @@
   }
 }
 
-.theme-toggle {
+.theme-toggle,
+.hamburger-menu {
   display: grid;
   place-items: center;
   width: 38px;
@@ -54,17 +55,17 @@
   color: var(--ink);
   cursor: pointer;
 
-  & .theme-toggle-icon {
-    width: 18px;
-    height: 18px;
-    display: block;
-    flex-shrink: 0;
-  }
-
   &:hover {
     background: var(--button);
     color: var(--buttonink);
   }
+}
+
+.theme-toggle .theme-toggle-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+  flex-shrink: 0;
 }
 
 html[data-theme="day"] .theme-toggle-icon,
@@ -88,6 +89,8 @@ html[data-theme="day"] .theme-toggle:hover .theme-toggle-icon {
       flex-direction: column;
       gap: 12px;
       background-color: var(--panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--line);
       padding: 14px 20px;
       border-radius: 8px;
