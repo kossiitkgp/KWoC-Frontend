@@ -17,6 +17,116 @@
     color: var(--accent);
   }
 
+  .projects-controls {
+    max-width: calc(3 * 350px + 2 * 20px);
+    margin: 0 auto 32px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    & .search-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+
+      & .search-icon {
+        position: absolute;
+        left: 16px;
+        color: var(--muted);
+        pointer-events: none;
+      }
+
+      & input {
+        width: 100%;
+        padding: 12px 42px 12px 44px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--input-bg);
+        color: var(--ink);
+        font-size: 16px;
+        outline: none;
+        transition: border-color 0.2s ease;
+
+        &::placeholder {
+          color: var(--muted);
+          opacity: 0.8;
+        }
+
+        &:focus {
+          border-color: var(--accent);
+        }
+      }
+
+      & .clear-search {
+        position: absolute;
+        right: 12px;
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px;
+
+        &:hover {
+          color: var(--ink);
+        }
+      }
+    }
+
+    & .tag-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+
+      & .tag-filter-chip {
+        background: var(--chip-bg);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        cursor: pointer;
+        transition:
+          background 0.2s ease,
+          color 0.2s ease,
+          border-color 0.2s ease;
+
+        &:hover {
+          border-color: var(--accent);
+        }
+
+        &.active {
+          background: var(--button);
+          color: var(--buttonink);
+          border-color: var(--button);
+          font-weight: 600;
+        }
+      }
+    }
+  }
+
+  .empty-filter-state {
+    text-align: center;
+    padding: 40px 20px;
+    border-radius: 12px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    max-width: 500px;
+    margin: 20px auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+
+    & p {
+      margin: 0;
+      font-size: 18px;
+      color: var(--muted);
+    }
+  }
+
   .projects-list {
     display: grid;
     margin: 0 auto;
