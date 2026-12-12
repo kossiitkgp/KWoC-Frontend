@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import "../styles/projects.css";
 import { IProject } from "../util/types";
 import { makeRequest } from "../util/backend";
-import { FaUsers } from "react-icons/fa";
+import { FaSearch, FaTimes, FaUsers } from "react-icons/fa";
 import Button from "../components/Button";
 
 const PROJECTS_STARTED = import.meta.env.VITE_PROJECTS_STARTED === "true";
@@ -12,6 +12,8 @@ function Projects() {
   const [status, setStatus] = useState<"loading" | "fetched" | "failed">(
     "loading",
   );
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedTag, setSelectedTag] = useState<string>("All");
 
   useEffect(() => {
     async function fetchProjects() {
@@ -37,6 +39,55 @@ function Projects() {
     }
   }, []);
 
+  const availableTags = useMemo(() => {
+    const tagSet = new Set<string>();
+    projects.forEach((project) => {
+      project.tags.forEach((tag) => {
+        const trimmed = tag.trim();
+        if (trimmed) {
+          tagSet.add(trimmed);
+        }
+      });
+    });
+    return Array.from(tagSet).sort((a, b) =>
+      a.toLowerCase().localeCompare(b.toLowerCase()),
+    );
+  }, [projects]);
+
+  const filteredProjects = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
+    return projects.filter((project) => {
+      const matchesTag =
+        selectedTag === "All" ||
+        project.tags.some(
+          (tag) => tag.trim().toLowerCase() === selectedTag.toLowerCase(),
+        );
+
+      if (!matchesTag) {
+        return false;
+      }
+
+      if (!query) {
+        return true;
+      }
+
+      const nameMatch = project.name.toLowerCase().includes(query);
+      const descMatch = project.description.toLowerCase().includes(query);
+      const mentorMatch = project.mentor.username.toLowerCase().includes(query);
+      const coMentorMatch = project.secondary_mentor?.username
+        ?.toLowerCase()
+        .includes(query);
+
+      return nameMatch || descMatch || mentorMatch || Boolean(coMentorMatch);
+    });
+  }, [projects, searchQuery, selectedTag]);
+
+  const handleResetFilters = () => {
+    setSearchQuery("");
+    setSelectedTag("All");
+  };
+
   return (
     <div className="projects-page">
       <h1>Projects</h1>
@@ -53,71 +104,139 @@ function Projects() {
             <p>No projects available at the moment.</p>
           )}
           {status === "fetched" && projects.length > 0 && (
-            <div className="projects-list">
-              {projects.map((project) => (
-                <div key={project.id} className="project-item">
-                  <h2>{project.name}</h2>
-                  <p className="description">{project.description}</p>
-                  <div className="mentors">
-                    <div className="mentor">
-                      <FaUsers className="icon" />
-                      <div className="label">Mentor:</div>
-                      <a
-                        href={"https://github.com/" + project.mentor.username}
-                        target="_blank"
-                        className="name"
+            <>
+              <div className="projects-controls">
+                <div className="search-bar">
+                  <FaSearch className="search-icon" aria-hidden="true" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search by project name, description, or mentor..."
+                    aria-label="Search projects"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      className="clear-search"
+                      onClick={() => setSearchQuery("")}
+                      aria-label="Clear search"
+                    >
+                      <FaTimes />
+                    </button>
+                  )}
+                </div>
+
+                {availableTags.length > 0 && (
+                  <div
+                    className="tag-filters"
+                    role="group"
+                    aria-label="Filter projects by tag"
+                  >
+                    <button
+                      type="button"
+                      className={`tag-filter-chip ${selectedTag === "All" ? "active" : ""}`}
+                      onClick={() => setSelectedTag("All")}
+                    >
+                      All
+                    </button>
+                    {availableTags.map((tag) => (
+                      <button
+                        key={tag}
+                        type="button"
+                        className={`tag-filter-chip ${selectedTag === tag ? "active" : ""}`}
+                        onClick={() =>
+                          setSelectedTag((prev) => (prev === tag ? "All" : tag))
+                        }
                       >
-                        @{project.mentor.username}
-                      </a>
-                    </div>
-
-                    <div className="mentor">
-                      <FaUsers className="icon" />
-                      <div className="label">Co-Mentor:</div>
-                      {project.secondary_mentor.username ? (
-                        <a
-                          href={
-                            "https://github.com/" +
-                            project.secondary_mentor.username
-                          }
-                          target="_blank"
-                          className="name"
-                        >
-                          @{project.secondary_mentor.username}
-                        </a>
-                      ) : (
-                        "None"
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="tags">
-                    {project.tags.map((tag, index) => (
-                      <span key={index} className="tag">
                         {tag}
-                      </span>
+                      </button>
                     ))}
                   </div>
+                )}
+              </div>
 
-                  <div className="actions">
-                    <a
-                      href={project.repo_link}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <Button className="blue">View Repo</Button>
-                    </a>
-                    <a
-                      href={project.comm_channel}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <Button className="green">Communication Channel</Button>
-                    </a>
-                  </div>
+              {filteredProjects.length === 0 ? (
+                <div className="empty-filter-state">
+                  <p>No projects match your current search or tag filter.</p>
+                  <Button className="blue" onClick={handleResetFilters}>
+                    Reset Filters
+                  </Button>
                 </div>
-              ))}
-            </div>
+              ) : (
+                <div className="projects-list">
+                  {filteredProjects.map((project) => (
+                    <div key={project.id} className="project-item">
+                      <h2>{project.name}</h2>
+                      <p className="description">{project.description}</p>
+                      <div className="mentors">
+                        <div className="mentor">
+                          <FaUsers className="icon" />
+                          <div className="label">Mentor:</div>
+                          <a
+                            href={
+                              "https://github.com/" + project.mentor.username
+                            }
+                            target="_blank"
+                            rel="noreferrer"
+                            className="name"
+                          >
+                            @{project.mentor.username}
+                          </a>
+                        </div>
+
+                        <div className="mentor">
+                          <FaUsers className="icon" />
+                          <div className="label">Co-Mentor:</div>
+                          {project.secondary_mentor.username ? (
+                            <a
+                              href={
+                                "https://github.com/" +
+                                project.secondary_mentor.username
+                              }
+                              target="_blank"
+                              rel="noreferrer"
+                              className="name"
+                            >
+                              @{project.secondary_mentor.username}
+                            </a>
+                          ) : (
+                            "None"
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="tags">
+                        {project.tags.map((tag, index) => (
+                          <span key={index} className="tag">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="actions">
+                        <a
+                          href={project.repo_link}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <Button className="blue">View Repo</Button>
+                        </a>
+                        <a
+                          href={project.comm_channel}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          <Button className="green">
+                            Communication Channel
+                          </Button>
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </>
       ) : (
