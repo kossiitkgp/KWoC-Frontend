@@ -6,6 +6,63 @@ import { FaSearch, FaTimes, FaUsers } from "react-icons/fa";
 import Button from "../components/Button";
 
 const PROJECTS_STARTED = import.meta.env.VITE_PROJECTS_STARTED === "true";
+const VISIBLE_PROJECT_TAGS = 4;
+
+function getVisibleTags(
+  tags: string[],
+  selectedTag: string,
+  isExpanded: boolean,
+): string[] {
+  if (isExpanded || tags.length <= VISIBLE_PROJECT_TAGS) {
+    return tags;
+  }
+
+  if (selectedTag !== "All") {
+    const matchedIndex = tags.findIndex(
+      (tag) => tag.trim().toLowerCase() === selectedTag.toLowerCase(),
+    );
+    if (matchedIndex >= VISIBLE_PROJECT_TAGS) {
+      return [...tags.slice(0, VISIBLE_PROJECT_TAGS - 1), tags[matchedIndex]];
+    }
+  }
+
+  return tags.slice(0, VISIBLE_PROJECT_TAGS);
+}
+
+function ProjectTags({
+  tags,
+  selectedTag,
+  isExpanded,
+  onToggle,
+}: {
+  tags: string[];
+  selectedTag: string;
+  isExpanded: boolean;
+  onToggle: () => void;
+}) {
+  const visibleTags = getVisibleTags(tags, selectedTag, isExpanded);
+  const hiddenCount = tags.length - visibleTags.length;
+
+  return (
+    <div className="tags">
+      {visibleTags.map((tag, index) => (
+        <span key={`${tag}-${index}`} className="tag" title={tag}>
+          {tag}
+        </span>
+      ))}
+      {tags.length > VISIBLE_PROJECT_TAGS && (
+        <button
+          type="button"
+          className="tag tag-toggle"
+          aria-expanded={isExpanded}
+          onClick={onToggle}
+        >
+          {isExpanded ? "Show less" : `+${hiddenCount} more`}
+        </button>
+      )}
+    </div>
+  );
+}
 
 function Projects() {
   const [projects, setProjects] = useState<IProject[]>([]);
@@ -14,6 +71,21 @@ function Projects() {
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState<string>("All");
+  const [expandedProjectIds, setExpandedProjectIds] = useState<Set<number>>(
+    () => new Set(),
+  );
+
+  const toggleExpandedTags = (projectId: number) => {
+    setExpandedProjectIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(projectId)) {
+        next.delete(projectId);
+      } else {
+        next.add(projectId);
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     async function fetchProjects() {
@@ -206,13 +278,12 @@ function Projects() {
                         </div>
                       </div>
 
-                      <div className="tags">
-                        {project.tags.map((tag, index) => (
-                          <span key={index} className="tag">
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
+                      <ProjectTags
+                        tags={project.tags}
+                        selectedTag={selectedTag}
+                        isExpanded={expandedProjectIds.has(project.id)}
+                        onToggle={() => toggleExpandedTags(project.id)}
+                      />
 
                       <div className="actions">
                         <a

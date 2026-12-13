@@ -130,12 +130,14 @@
   .projects-list {
     display: grid;
     margin: 0 auto;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
     max-width: calc(3 * 350px + 2 * 20px);
     gap: 20px;
   }
 
   .project-item {
+    min-width: 0;
+    overflow-wrap: anywhere;
     padding: 24px;
     border-radius: 12px;
     background: var(--panel);
@@ -184,17 +186,32 @@
       width: 100%;
       display: flex;
       flex-wrap: wrap;
-      gap: 4px;
+      gap: 6px;
 
       & .tag {
-        display: inline-block;
+        max-width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         background: var(--chip-bg);
         color: var(--ink);
         padding: 4px 10px;
         border-radius: 8px;
         font-size: 12px;
-        margin-right: 8px;
         border: 1px solid var(--line);
+      }
+
+      & .tag-toggle {
+        flex-shrink: 0;
+        color: var(--accent);
+        font-weight: 500;
+        cursor: pointer;
+        transition: border-color 0.2s ease;
+
+        &:hover {
+          border-color: var(--accent);
+        }
       }
     }
 

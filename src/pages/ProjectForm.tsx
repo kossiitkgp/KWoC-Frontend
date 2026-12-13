@@ -7,6 +7,26 @@ import { makeRequest } from "../util/backend";
 import { IProject } from "../util/types";
 
 const MENTOR_REG_OPEN = import.meta.env.VITE_MENTOR_REG_OPEN == "true";
+const MIN_PROJECT_TAGS = 3;
+const MAX_PROJECT_TAGS = 8;
+
+function parseTags(raw: string): string[] {
+  return raw
+    .split(",")
+    .map((t) => t.trim())
+    .filter((t) => t.length > 0);
+}
+
+function dedupeTags(tags: string[]): string[] {
+  const seen = new Map<string, string>();
+  for (const tag of tags) {
+    const key = tag.toLowerCase();
+    if (!seen.has(key)) {
+      seen.set(key, tag);
+    }
+  }
+  return Array.from(seen.values());
+}
 
 function ProjectForm(props: { isEditing?: boolean }) {
   const isEditing = props.isEditing ?? false;
@@ -102,11 +122,13 @@ function ProjectForm(props: { isEditing?: boolean }) {
               defaultValue: isEditing ? projectInfo?.readme_link : undefined,
             },
             tags: {
-              field: "Tags",
+              field: `Tags (${MIN_PROJECT_TAGS}–${MAX_PROJECT_TAGS}, comma-separated)`,
               required: true,
               type: "text",
               placeholder: "javascript, html, css",
-              defaultValue: isEditing ? projectInfo?.tags.join(",") : undefined,
+              defaultValue: isEditing
+                ? projectInfo?.tags.join(", ")
+                : undefined,
             },
             secondary_mentor_username: {
               field: "Secondary Mentor Username (Optional)",
@@ -124,13 +146,27 @@ function ProjectForm(props: { isEditing?: boolean }) {
             setError(null);
             setInfo(null);
 
-            const tagsArray = responses.tags
-              .split(",")
-              .map((t) => t.trim())
-              .filter((t) => t.length > 0);
+            const rawTags = parseTags(responses.tags);
+            const uniqueTags = dedupeTags(rawTags);
 
-            if (tagsArray.length < 3) {
-              setError("At least 3 tags are required.");
+            if (uniqueTags.length < MIN_PROJECT_TAGS) {
+              setError(
+                `At least ${MIN_PROJECT_TAGS} unique tags are required.`,
+              );
+              return false;
+            }
+
+            const savedTags = (projectInfo?.tags ?? []).map((t) =>
+              t.trim().toLowerCase(),
+            );
+            const tagsUnchanged =
+              isEditing &&
+              rawTags.length === savedTags.length &&
+              rawTags.every((t, i) => t.toLowerCase() === savedTags[i]);
+
+            // Allow mentors to edit other fields on legacy projects that exceed the limit.
+            if (uniqueTags.length > MAX_PROJECT_TAGS && !tagsUnchanged) {
+              setError(`At most ${MAX_PROJECT_TAGS} tags are allowed.`);
               return false;
             }
 
@@ -143,7 +179,9 @@ function ProjectForm(props: { isEditing?: boolean }) {
                   ...responses,
                   secondary_mentor_username:
                     responses.secondary_mentor_username ?? "",
-                  tags: tagsArray,
+                  tags: tagsUnchanged
+                    ? (projectInfo?.tags ?? uniqueTags)
+                    : uniqueTags,
                   mentor_username: authContext.userData.username,
                   id: isEditing ? (id ? parseInt(id) : undefined) : undefined,
                 },
