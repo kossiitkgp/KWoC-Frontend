@@ -21,6 +21,27 @@ import { getPRDetails } from "../util/pull-request";
 
 type StudentDashData = IEndpointTypes["student/dashboard"]["response"];
 
+const KWOC_URL = "https://kwoc.kossiitkgp.org";
+// Edition shown in the share text and hashtag. Update this every year.
+const KWOC_YEAR = 2026;
+
+/**
+ * Builds the text students share on social media.
+ * Handles singular/plural and avoids sharing "0 PRs, 0 commits".
+ */
+function buildShareText(data: StudentDashData): string {
+  const { pull_count, commit_count } = data;
+
+  if (pull_count === 0 && commit_count === 0) {
+    return `I'm contributing to open source through KWoC ${KWOC_YEAR}! Join me! 🚀`;
+  }
+
+  const prs = `${pull_count} merged PR${pull_count === 1 ? "" : "s"}`;
+  const commits = `${commit_count} commit${commit_count === 1 ? "" : "s"}`;
+
+  return `I just contributed to open source through KWoC ${KWOC_YEAR}! ${prs} and ${commits}. Join me in contributing! 🚀`;
+}
+
 function StudentDashboard(): JSX.Element {
   const [data, setData] = useState<StudentDashData | null>(null);
   const [status, setStatus] = useState<"loading" | "fetched" | "failed">(
@@ -32,12 +53,13 @@ function StudentDashboard(): JSX.Element {
   const handleShareStats = (platform: "twitter" | "linkedin"): void => {
     if (!data) return;
 
-    const kwocUrl = "https://kwoc.kossiitkgp.org";
-    const statsText = `I just contributed to open source through KWoC 2025! ${data.pull_count} PRs merged, ${data.commit_count} commits made. Join me in contributing! 🚀`;
+    const url = encodeURIComponent(KWOC_URL);
+    const text = encodeURIComponent(buildShareText(data));
 
     const shareUrls = {
-      twitter: `https://twitter.com/intent/tweet?text=${encodeURIComponent(statsText)}&url=${encodeURIComponent(kwocUrl)}&hashtags=KWoC2024,OpenSource,KOSS`,
-      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(kwocUrl)}`,
+      twitter: `https://twitter.com/intent/tweet?text=${text}&url=${url}&hashtags=KWoC${KWOC_YEAR},OpenSource,KOSS`,
+      // LinkedIn only accepts a URL; the preview comes from the page's Open Graph tags.
+      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${url}`,
     };
 
     window.open(shareUrls[platform], "_blank", "noopener,noreferrer");
@@ -173,7 +195,7 @@ function StudentDashboard(): JSX.Element {
               ) : (
                 <div className="projects-worked">
                   {data.projects_worked.map((project) => (
-                    
+                    <a
                       key={project.repo_link}
                       href={project.repo_link}
                       target="_blank"
@@ -206,7 +228,7 @@ function StudentDashboard(): JSX.Element {
           <h2>Resources</h2>
           <div className="resources">
             {StudentResources.map((resource) => (
-              
+              <a
                 href={resource.url}
                 key={resource.message}
                 target="_blank"
@@ -264,37 +286,19 @@ function StudentDashboard(): JSX.Element {
                 Inspire others by sharing your open source contributions on
                 social media. Help spread the word about KWoC!
               </p>
-              <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+              <div className="share-buttons">
                 <button
+                  type="button"
+                  className="share-btn twitter"
                   onClick={() => handleShareStats("twitter")}
-                  className="blue"
-                  style={{
-                    padding: "10px 20px",
-                    backgroundColor: "#1DA1F2",
-                    color: "white",
-                    border: "none",
-                    borderRadius: "5px",
-                    cursor: "pointer",
-                    fontSize: "14px",
-                    fontWeight: "500",
-                  }}
                   aria-label="Share your KWoC stats on Twitter"
                 >
                   Share on Twitter
                 </button>
                 <button
+                  type="button"
+                  className="share-btn linkedin"
                   onClick={() => handleShareStats("linkedin")}
-                  className="blue"
-                  style={{
-                    padding: "10px 20px",
-                    backgroundColor: "#0A66C2",
-                    color: "white",
-                    border: "none",
-                    borderRadius: "5px",
-                    cursor: "pointer",
-                    fontSize: "14px",
-                    fontWeight: "500",
-                  }}
                   aria-label="Share your KWoC stats on LinkedIn"
                 >
                   Share on LinkedIn
