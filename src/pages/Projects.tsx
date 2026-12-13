@@ -6,6 +6,7 @@ import { FaSearch, FaTimes, FaUsers } from "react-icons/fa";
 import Button from "../components/Button";
 
 const PROJECTS_STARTED = import.meta.env.VITE_PROJECTS_STARTED === "true";
+const VISIBLE_PROJECT_TAGS = 4;
 
 function Projects() {
   const [projects, setProjects] = useState<IProject[]>([]);
@@ -207,11 +208,18 @@ function Projects() {
                       </div>
 
                       <div className="tags">
-                        {project.tags.map((tag, index) => (
-                          <span key={index} className="tag">
-                            {tag}
+                        {project.tags
+                          .slice(0, VISIBLE_PROJECT_TAGS)
+                          .map((tag, index) => (
+                            <span key={index} className="tag" title={tag}>
+                              {tag}
+                            </span>
+                          ))}
+                        {project.tags.length > VISIBLE_PROJECT_TAGS && (
+                          <span className="tag">
+                            +{project.tags.length - VISIBLE_PROJECT_TAGS} more
                           </span>
-                        ))}
+                        )}
                       </div>
 
                       <div className="actions">
