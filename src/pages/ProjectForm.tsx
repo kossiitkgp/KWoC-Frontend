@@ -7,6 +7,7 @@ import { makeRequest } from "../util/backend";
 import { IProject } from "../util/types";
 
 const MENTOR_REG_OPEN = import.meta.env.VITE_MENTOR_REG_OPEN == "true";
+const MIN_PROJECT_TAGS = 3;
 const MAX_PROJECT_TAGS = 8;
 
 function ProjectForm(props: { isEditing?: boolean }) {
@@ -104,7 +105,7 @@ function ProjectForm(props: { isEditing?: boolean }) {
               defaultValue: isEditing ? projectInfo?.readme_link : undefined,
             },
             tags: {
-              field: `Tags (3–${MAX_PROJECT_TAGS}, comma-separated)`,
+              field: `Tags (${MIN_PROJECT_TAGS}–${MAX_PROJECT_TAGS}, comma-separated)`,
               required: true,
               type: "text",
               placeholder: "javascript, html, css",
@@ -131,8 +132,8 @@ function ProjectForm(props: { isEditing?: boolean }) {
               .map((t) => t.trim())
               .filter((t) => t.length > 0);
 
-            if (tagsArray.length < 3) {
-              setError("At least 3 tags are required.");
+            if (tagsArray.length < MIN_PROJECT_TAGS) {
+              setError(`At least ${MIN_PROJECT_TAGS} tags are required.`);
               return false;
             }
 
