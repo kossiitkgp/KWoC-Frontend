@@ -7,6 +7,8 @@ import { makeRequest } from "../util/backend";
 import { IProject } from "../util/types";
 
 const MENTOR_REG_OPEN = import.meta.env.VITE_MENTOR_REG_OPEN == "true";
+const MIN_PROJECT_TAGS = 3;
+const MAX_PROJECT_TAGS = 8;
 
 function ProjectForm(props: { isEditing?: boolean }) {
   const isEditing = props.isEditing ?? false;
@@ -19,6 +21,7 @@ function ProjectForm(props: { isEditing?: boolean }) {
   const [info, setInfo] = useState<string | null>(null);
   const [projectInfo, setProjectInfo] = useState<IProject | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
+  const savedTags = projectInfo?.tags.join(",");
 
   useEffect(() => {
     if (!isEditing && !MENTOR_REG_OPEN) {
@@ -102,11 +105,11 @@ function ProjectForm(props: { isEditing?: boolean }) {
               defaultValue: isEditing ? projectInfo?.readme_link : undefined,
             },
             tags: {
-              field: "Tags",
+              field: `Tags (${MIN_PROJECT_TAGS}–${MAX_PROJECT_TAGS}, comma-separated)`,
               required: true,
               type: "text",
               placeholder: "javascript, html, css",
-              defaultValue: isEditing ? projectInfo?.tags.join(",") : undefined,
+              defaultValue: savedTags,
             },
             secondary_mentor_username: {
               field: "Secondary Mentor Username (Optional)",
@@ -129,8 +132,17 @@ function ProjectForm(props: { isEditing?: boolean }) {
               .map((t) => t.trim())
               .filter((t) => t.length > 0);
 
-            if (tagsArray.length < 3) {
-              setError("At least 3 tags are required.");
+            if (tagsArray.length < MIN_PROJECT_TAGS) {
+              setError(`At least ${MIN_PROJECT_TAGS} tags are required.`);
+              return false;
+            }
+
+            // Let mentors edit other fields on projects that already exceed the limit.
+            if (
+              tagsArray.length > MAX_PROJECT_TAGS &&
+              responses.tags !== savedTags
+            ) {
+              setError(`Use at most ${MAX_PROJECT_TAGS} tags.`);
               return false;
             }
 
