@@ -1,0 +1,60 @@
+.live-stats {
+  width: min(90vw, 1120px);
+  margin: clamp(32px, 6vw, 72px) auto;
+  text-align: center;
+}
+
+.live-stats h2 {
+  margin: 0 0 24px;
+  color: var(--ink);
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.live-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 24px);
+  margin: 0;
+}
+
+.live-stats-metric {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: clamp(16px, 3vw, 32px) 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.live-stats-metric dt {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.live-stats-metric dd {
+  margin: 0;
+  color: var(--accent);
+  font-size: clamp(1.5rem, 3.5vw, 3rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.live-stats-status {
+  color: var(--muted);
+
+  &:not(:empty) {
+    margin-top: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .live-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
