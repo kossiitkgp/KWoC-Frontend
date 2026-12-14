@@ -41,16 +41,19 @@ function Projects() {
   }, []);
 
   const availableTags = useMemo(() => {
-    const tagSet = new Set<string>();
+    const tagMap = new Map<string, string>();
     projects.forEach((project) => {
       project.tags.forEach((tag) => {
         const trimmed = tag.trim();
-        if (trimmed) {
-          tagSet.add(trimmed);
+        if (!trimmed) return;
+        const key = trimmed.toLowerCase();
+        const existing = tagMap.get(key);
+        if (!existing || (existing === key && trimmed !== key)) {
+          tagMap.set(key, trimmed);
         }
       });
     });
-    return Array.from(tagSet).sort((a, b) =>
+    return Array.from(tagMap.values()).sort((a, b) =>
       a.toLowerCase().localeCompare(b.toLowerCase()),
     );
   }, [projects]);
