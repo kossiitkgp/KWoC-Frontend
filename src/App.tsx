@@ -18,6 +18,8 @@ import StudentDashboard from "./pages/StudentDashboard";
 import MentorDashboard from "./pages/MentorDashboard";
 import AdminDashboard from "./pages/Admin";
 import ProjectForm from "./pages/ProjectForm";
+import Students from "./pages/Students";
+import StudentStats from "./pages/StudentStats";
 
 const MENTOR_REG_OPEN = import.meta.env.VITE_MENTOR_REG_OPEN === "true";
 
@@ -59,6 +61,8 @@ function AppShell() {
         <Route path="/timeline" element={<TimelinePage />} />
         <Route path="/faq" element={<Faq />} />
         <Route path="/projects" element={<Projects />} />
+        <Route path="/students" element={<Students />} />
+        <Route path="/students/:username" element={<StudentStats />} />
 
         <Route
           path={ROUTER_PATHS.MENTOR_FORM}
