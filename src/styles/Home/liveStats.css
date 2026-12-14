@@ -1,60 +1,72 @@
 .live-stats {
-  width: min(90vw, 1120px);
-  margin: clamp(32px, 6vw, 72px) auto;
+  width: 75vw;
+  max-width: 1120px;
+  margin: 40px auto;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel);
   text-align: center;
-}
 
-.live-stats h2 {
-  margin: 0 0 24px;
-  color: var(--ink);
-  font-size: clamp(32px, 5vw, 56px);
-  font-weight: 900;
-  line-height: 1.1;
+  & h2 {
+    margin: 0 0 20px;
+    color: var(--ink);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
 }
 
 .live-stats-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(12px, 2vw, 24px);
+  row-gap: 20px;
   margin: 0;
 }
 
 .live-stats-metric {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 10px;
-  padding: clamp(16px, 3vw, 32px) 10px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--panel);
-}
+  /* Lets the total scale with its column so it always fits on one line. */
+  container-type: inline-size;
 
-.live-stats-metric dt {
-  color: var(--muted);
-  font-size: 0.95rem;
-}
+  & + & {
+    border-left: 1px solid var(--line);
+  }
 
-.live-stats-metric dd {
-  margin: 0;
-  color: var(--accent);
-  font-size: clamp(1.5rem, 3.5vw, 3rem);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  overflow-wrap: anywhere;
+  & dt {
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  & dd {
+    margin: 6px 0 0;
+    color: var(--accent);
+    font-size: clamp(18px, 14cqi, 32px);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
 }
 
 .live-stats-status {
   color: var(--muted);
+  font-size: 15px;
 
   &:not(:empty) {
     margin-top: 16px;
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 850px) {
+  .live-stats {
+    width: 90vw;
+    padding: 20px 12px;
+  }
+
   .live-stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .live-stats-metric:nth-child(odd) {
+    border-left: none;
   }
 }

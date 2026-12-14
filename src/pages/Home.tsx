@@ -7,8 +7,8 @@ function Home() {
   return (
     <div>
       <HeroSection />
-      <LiveStats />
       <About />
+      <LiveStats />
       <WhySection />
     </div>
   );

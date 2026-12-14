@@ -65,7 +65,9 @@ function LiveStats() {
 
   return (
     <section className="live-stats" aria-labelledby="live-stats-title">
-      <h2 id="live-stats-title">Live KWoC stats</h2>
+      <h2 id="live-stats-title">
+        Live <span className="hl">KWoC</span> stats
+      </h2>
       <dl className="live-stats-grid">
         {metrics.map(([key, label]) => (
           <div className="live-stats-metric" key={key}>
