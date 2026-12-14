@@ -87,6 +87,13 @@ function Header() {
             Projects
           </Link>
           <Link
+            to="/students"
+            className={`nav-link ${path.startsWith("/students") ? "active" : ""}`}
+            onClick={() => setMenuOpen(false)}
+          >
+            Students
+          </Link>
+          <Link
             to="/timeline"
             className={`nav-link ${path === "/timeline" ? "active" : ""}`}
             onClick={() => setMenuOpen(false)}
