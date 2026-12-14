@@ -1,5 +1,6 @@
 import About from "../components/Home/About";
 import HeroSection from "../components/Home/HeroSection";
+import LiveStats from "../components/Home/LiveStats";
 import WhySection from "../components/Home/WhyKwocSection";
 
 function Home() {
@@ -7,6 +8,7 @@ function Home() {
     <div>
       <HeroSection />
       <About />
+      <LiveStats />
       <WhySection />
     </div>
   );

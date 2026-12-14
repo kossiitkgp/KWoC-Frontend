@@ -5,7 +5,19 @@ export interface IHTTPMessage {
   message: string;
 }
 
+export interface IOverallStats {
+  total_commit_count: number;
+  total_pull_count: number;
+  total_lines_added: number;
+  total_lines_removed: number;
+  gen_time: number;
+}
+
 export interface IEndpointTypes {
+  "stats/overall": {
+    request: null;
+    response: IOverallStats[] | null;
+  };
   oauth: {
     request: {
       code: string;

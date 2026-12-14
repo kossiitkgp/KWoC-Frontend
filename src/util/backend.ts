@@ -9,6 +9,7 @@ async function makeBackendRequest(
   method: AllowedBackendMethods,
   jwt: string | null,
   body: object | null,
+  options?: Pick<RequestInit, "signal" | "cache">,
 ): Promise<Response> {
   const headers: {
     "Content-Type"?: string;
@@ -23,6 +24,7 @@ async function makeBackendRequest(
       return await fetch(`${BACKEND_URL}/${endpoint}/`, {
         method: "get",
         headers,
+        ...options,
       });
     case "post":
     case "put":
@@ -53,8 +55,15 @@ export async function makeRequest<E extends keyof IEndpointTypes>(
   method: AllowedBackendMethods,
   params: IEndpointTypes[E]["request"] | null = null,
   jwt: string | null = null,
+  options?: Pick<RequestInit, "signal" | "cache">,
 ): Promise<BackendResponse<IEndpointTypes[E]["response"]>> {
-  const response = await makeBackendRequest(endpoint, method, jwt, params);
+  const response = await makeBackendRequest(
+    endpoint,
+    method,
+    jwt,
+    params,
+    options,
+  );
 
   try {
     if (response.ok) {
