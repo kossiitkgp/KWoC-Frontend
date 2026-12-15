@@ -22,10 +22,17 @@ function ProjectForm(props: { isEditing?: boolean }) {
   const [projectInfo, setProjectInfo] = useState<IProject | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const savedTags = projectInfo?.tags.join(",");
+  const isMentor =
+    authContext.isAuthenticated &&
+    authContext.isRegistered &&
+    authContext.userData.type === "mentor";
+  const parsedId =
+    isEditing && id !== undefined && /^\d+$/.test(id) ? parseInt(id, 10) : null;
 
   useEffect(() => {
     if (!isEditing && !MENTOR_REG_OPEN) {
       navigate("/");
+      return;
     }
 
     if (!authContext.isAuthenticated) {
@@ -35,29 +42,53 @@ function ProjectForm(props: { isEditing?: boolean }) {
     } else if (authContext.userData.type !== "mentor") {
       navigate(authContext.dashboardLink);
     }
-  });
+  }, [
+    isEditing,
+    authContext.isAuthenticated,
+    authContext.isRegistered,
+    authContext.userData.type,
+    authContext.formLink,
+    authContext.dashboardLink,
+    navigate,
+  ]);
 
   useEffect(() => {
-    if (isEditing && id !== undefined) {
-      setLoading(true);
-
-      makeRequest(`project/${parseInt(id)}`, "get", null, authContext.jwt)
-        .then((response) => {
-          if (response.is_ok) {
-            setProjectInfo(response.response);
-          } else {
-            setError(response.response.message);
-          }
-
-          setLoading(false);
-        })
-        .catch((e) => {
-          console.log(e);
-          setError("An unexpected error occurred.");
-          setLoading(false);
-        });
+    if (!isEditing || !isMentor) {
+      return;
     }
-  }, [navigate, id, isEditing]);
+
+    if (parsedId === null) {
+      setError("Invalid project ID.");
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setError(null);
+    setLoading(true);
+
+    makeRequest(`project/${parsedId}`, "get", null, authContext.jwt)
+      .then((response) => {
+        if (cancelled) return;
+        if (response.is_ok) {
+          setProjectInfo(response.response);
+        } else {
+          setError(response.response.message);
+        }
+
+        setLoading(false);
+      })
+      .catch((e) => {
+        if (cancelled) return;
+        console.log(e);
+        setError("An unexpected error occurred.");
+        setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isEditing, isMentor, parsedId, authContext.jwt]);
 
   return (
     <div className="project-form-container">
@@ -157,7 +188,7 @@ function ProjectForm(props: { isEditing?: boolean }) {
                     responses.secondary_mentor_username ?? "",
                   tags: tagsArray,
                   mentor_username: authContext.userData.username,
-                  id: isEditing ? (id ? parseInt(id) : undefined) : undefined,
+                  id: isEditing ? (parsedId ?? undefined) : undefined,
                 },
                 authContext.jwt,
               );

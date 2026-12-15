@@ -81,17 +81,15 @@ function AppShell() {
         <Route path="/admin" element={<AdminDashboard />} />
 
         {MENTOR_REG_OPEN && (
-          <>
-            <Route
-              path={"/project/form"}
-              element={<ProjectForm isEditing={false} />}
-            />
-            <Route
-              path={"/project/form/:id"}
-              element={<ProjectForm isEditing={true} />}
-            />
-          </>
+          <Route
+            path={"/project/form"}
+            element={<ProjectForm isEditing={false} />}
+          />
         )}
+        <Route
+          path={"/project/form/:id"}
+          element={<ProjectForm isEditing={true} />}
+        />
 
         <Route path="/oauth" element={<OAuth />} />
       </Routes>
