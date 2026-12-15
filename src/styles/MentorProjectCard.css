@@ -33,6 +33,57 @@
     }
   }
 
+  & .project-remark {
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--chip-bg);
+    text-align: left;
+
+    & .remark-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--accent);
+
+      & .remark-icon {
+        flex-shrink: 0;
+        font-size: 14px;
+      }
+    }
+
+    & .remark-text {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ink);
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    &.unapproved {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.4);
+
+      & .remark-header {
+        color: var(--warning);
+      }
+    }
+
+    &.approved {
+      background: var(--chip-bg);
+      border-color: var(--line);
+
+      & .remark-header {
+        color: var(--accent);
+      }
+    }
+  }
+
   & .tags {
     margin-bottom: 12px;
 
