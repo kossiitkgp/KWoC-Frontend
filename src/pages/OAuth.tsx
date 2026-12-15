@@ -1,55 +1,76 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuthContext } from "../util/auth";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { makeRequest } from "../util/backend";
 
 function OAuth() {
   const authContext = useAuthContext();
   const [err, setErr] = useState<string | null>(null);
   const navigate = useNavigate();
-
-  const loginHandler = async (oauthCode: string) => {
-    // Assuming type is already set when login is started
-    const userType = authContext.userData.type;
-    try {
-      const authRes = await makeRequest("oauth", "post", {
-        code: oauthCode,
-        type: userType,
-      });
-
-      if (!authRes.is_ok) {
-        setErr(authRes.response.message);
-      } else {
-        const auth = authRes.response;
-
-        authContext.onLogin({
-          jwt: auth.jwt,
-          isRegistered: !auth.is_new_user,
-          userData: {
-            username: auth.username,
-            name: auth.name,
-            email: auth.email,
-            type: auth.type,
-            college: auth.college,
-          },
-        });
-      }
-    } catch (e) {
-      setErr("Error connecting to the server. Please try again later.");
-      console.log(e);
-    }
-  };
+  const { search } = useLocation();
+  const authContextRef = useRef(authContext);
+  authContextRef.current = authContext;
+  const isMountedRef = useRef(true);
+  const requestedCodeRef = useRef<string | null>(null);
 
   useEffect(() => {
-    const urlParams = new URLSearchParams(location.search);
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
-    if (urlParams.get("code") === null) {
+  useEffect(() => {
+    const urlParams = new URLSearchParams(search);
+    const oauthCode = urlParams.get("code");
+
+    if (oauthCode === null) {
       setErr("No OAuth code found. Redirecting to home page.");
       navigate("/");
-    } else {
-      loginHandler(urlParams.get("code") as string);
+      return;
     }
-  }, []);
+
+    if (requestedCodeRef.current === oauthCode) {
+      return;
+    }
+    requestedCodeRef.current = oauthCode;
+
+    const loginHandler = async () => {
+      const { userData, onLogin } = authContextRef.current;
+      try {
+        const authRes = await makeRequest("oauth", "post", {
+          code: oauthCode,
+          type: userData.type,
+        });
+
+        if (!isMountedRef.current) return;
+
+        if (!authRes.is_ok) {
+          setErr(authRes.response.message);
+        } else {
+          const auth = authRes.response;
+
+          onLogin({
+            jwt: auth.jwt,
+            isRegistered: !auth.is_new_user,
+            userData: {
+              username: auth.username,
+              name: auth.name,
+              email: auth.email,
+              type: auth.type,
+              college: auth.college,
+            },
+          });
+        }
+      } catch (e) {
+        if (!isMountedRef.current) return;
+        setErr("Error connecting to the server. Please try again later.");
+        console.log(e);
+      }
+    };
+
+    loginHandler();
+  }, [search, navigate]);
 
   useEffect(() => {
     if (authContext.isAuthenticated) {
@@ -59,10 +80,24 @@ function OAuth() {
         navigate(authContext.formLink);
       }
     }
-  }, [authContext.isAuthenticated, authContext.isRegistered]);
+  }, [
+    authContext.isAuthenticated,
+    authContext.isRegistered,
+    authContext.dashboardLink,
+    authContext.formLink,
+    navigate,
+  ]);
 
   return (
-    <div>{err !== null ? <div>redirecting...</div> : <div>{err}</div>}</div>
+    <div style={{ display: "flex", justifyContent: "center", padding: "2rem" }}>
+      {err === null ? (
+        <div>Redirecting...</div>
+      ) : (
+        <div className="error-message" role="alert">
+          {err}
+        </div>
+      )}
+    </div>
   );
 }
 
