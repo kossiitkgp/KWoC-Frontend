@@ -157,6 +157,7 @@ interface IProjectEdit extends IProjectReg {
 
 export interface IProjectDashboardInfo extends IProject {
   project_status: boolean;
+  status_remark?: string | null;
   commit_count: number;
   pull_count: number;
   lines_added: number;
