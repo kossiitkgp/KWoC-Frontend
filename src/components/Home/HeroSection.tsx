@@ -4,7 +4,7 @@ import "../../styles/Home/hero.css";
 import { useAuthContext } from "../../util/auth";
 import {
   DISCORD_INVITE,
-  GITHUB_OAUTH_URL,
+  githubOAuthUrl,
   MENTOR_MANUAL_DARK,
   MENTOR_MANUAL_LIGHT,
   STUDENT_MANUAL_DARK,
@@ -34,7 +34,7 @@ function HeroSection() {
 
   const handleLogin = (userType: string) => {
     auth.setUserType(userType as UserType);
-    window.location.href = GITHUB_OAUTH_URL;
+    window.location.href = githubOAuthUrl();
   };
 
   return (
