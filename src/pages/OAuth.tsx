@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuthContext } from "../util/auth";
 import { useNavigate } from "react-router-dom";
 import { makeRequest } from "../util/backend";
+import { verifyOAuthState } from "../util/oauth";
 
 function OAuth() {
   const authContext = useAuthContext();
@@ -45,6 +46,9 @@ function OAuth() {
 
     if (urlParams.get("code") === null) {
       setErr("No OAuth code found. Redirecting to home page.");
+      navigate("/");
+    } else if (!verifyOAuthState(urlParams.get("state"))) {
+      setErr("Login state did not match. Redirecting to home page.");
       navigate("/");
     } else {
       loginHandler(urlParams.get("code") as string);
