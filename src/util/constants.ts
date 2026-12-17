@@ -11,11 +11,11 @@ export enum ROUTER_PATHS {
   MENTOR_DASHBOARD = "/dashboard/mentor",
 }
 
-export const REG_OPEN = import.meta.env.VITE_REGISTRATIONS_OPEN == "true";
-export const MID_EVALS_ENDED = import.meta.env.VITE_MID_EVALS_ENDED == "true";
-export const END_EVALS_ENDED = import.meta.env.VITE_END_EVALS_ENDED == "true";
+export const REG_OPEN = import.meta.env.VITE_REGISTRATIONS_OPEN === "true";
+export const MID_EVALS_ENDED = import.meta.env.VITE_MID_EVALS_ENDED === "true";
+export const END_EVALS_ENDED = import.meta.env.VITE_END_EVALS_ENDED === "true";
 export const REPORT_SUBMISSION_OPEN =
-  import.meta.env.VITE_REPORT_SUBMISSION_OPEN == "true";
+  import.meta.env.VITE_REPORT_SUBMISSION_OPEN === "true";
 export const DISCORD_INVITE = "https://discord.gg/N5mbR2RDyw";
 
 export const MENTOR_MANUAL_LIGHT = `https://drive.google.com/file/d/1iXDPfQEHPsB2uoihaQSsoHnW-CX1O00l/view?usp=sharing`;
