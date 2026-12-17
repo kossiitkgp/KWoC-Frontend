@@ -112,7 +112,7 @@ function StudentDashboard(): JSX.Element {
     if (!data || !shareStats) return;
 
     try {
-      const canvas = drawShareImage({
+      const canvas = await drawShareImage({
         ...shareStats,
         name: data.name,
         username: data.username,
@@ -392,63 +392,65 @@ function StudentDashboard(): JSX.Element {
               </div>
             ))}
 
-            <div className="link-card">
-              <div className="card-top">
-                <span className="card-icon" aria-hidden="true">
-                  <FiShare2 size={22} />
-                </span>
-                <span className="card-num" aria-hidden="true">
-                  {String(otherLinks.length + 1).padStart(2, "0")}
-                </span>
-              </div>
-              <h3>Share Your Journey</h3>
-              <p>
-                Inspire others by sharing your open source contributions on
-                social media. Help spread the word about KWoC!
-              </p>
-              <div
-                className="card-actions"
-                style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}
-              >
-                {canUseNativeShare ? (
+            {data.passed_end_evals && (
+              <div className="link-card">
+                <div className="card-top">
+                  <span className="card-icon" aria-hidden="true">
+                    <FiShare2 size={22} />
+                  </span>
+                  <span className="card-num" aria-hidden="true">
+                    {String(otherLinks.length + 1).padStart(2, "0")}
+                  </span>
+                </div>
+                <h3>Share Your Journey</h3>
+                <p>
+                  Inspire others by sharing your open source contributions on
+                  social media. Help spread the word about KWoC!
+                </p>
+                <div
+                  className="card-actions"
+                  style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}
+                >
+                  {canUseNativeShare ? (
+                    <Button
+                      className="blue"
+                      ariaLabel="Share your KWoC contributions"
+                      onClick={handleNativeShare}
+                    >
+                      Share
+                    </Button>
+                  ) : (
+                    <>
+                      <Button
+                        className="blue"
+                        ariaLabel="Share on X (opens in a new tab)"
+                        onClick={() => handleShareStats("x")}
+                      >
+                        Share on X
+                      </Button>
+                      <Button
+                        className="blue"
+                        ariaLabel="Share on LinkedIn (opens in a new tab)"
+                        onClick={() => handleShareStats("linkedin")}
+                      >
+                        Share on LinkedIn
+                      </Button>
+                    </>
+                  )}
+                  <Button className="blue" onClick={handleCopy}>
+                    {copied ? "Copied!" : "Copy Text"}
+                  </Button>
                   <Button
                     className="blue"
-                    ariaLabel="Share your KWoC contributions"
-                    onClick={handleNativeShare}
+                    ariaLabel="Download your KWoC stats as an image"
+                    onClick={handleDownloadImage}
                   >
-                    Share
+                    Download Image
                   </Button>
-                ) : (
-                  <>
-                    <Button
-                      className="blue"
-                      ariaLabel="Share on X (opens in a new tab)"
-                      onClick={() => handleShareStats("x")}
-                    >
-                      Share on X
-                    </Button>
-                    <Button
-                      className="blue"
-                      ariaLabel="Share on LinkedIn (opens in a new tab)"
-                      onClick={() => handleShareStats("linkedin")}
-                    >
-                      Share on LinkedIn
-                    </Button>
-                  </>
-                )}
-                <Button className="blue" onClick={handleCopy}>
-                  {copied ? "Copied!" : "Copy Text"}
-                </Button>
-                <Button
-                  className="blue"
-                  ariaLabel="Download your KWoC stats as an image"
-                  onClick={handleDownloadImage}
-                >
-                  Download Image
-                </Button>
+                </div>
+                <div className="card-line" aria-hidden="true" />
               </div>
-              <div className="card-line" aria-hidden="true" />
-            </div>
+            )}
           </div>
         </>
       ) : status === "loading" ? (
