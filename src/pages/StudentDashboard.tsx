@@ -11,6 +11,7 @@ import {
   FiBookOpen,
   FiFolder,
   FiMessageSquare,
+  FiShare2,
 } from "react-icons/fi";
 import {
   BLOG_FORMID,
@@ -28,6 +29,13 @@ import { IoDocument } from "react-icons/io5";
 import Button from "../components/Button";
 import { getLanguage, Language } from "../util/languages";
 import { getPRDetails } from "../util/pull-request";
+import {
+  buildShareText,
+  KWOC_URL,
+  SHARE_HASHTAGS,
+  ShareStats,
+} from "../util/share";
+import { canvasToBlob, drawShareImage } from "../util/shareImage";
 
 type StudentDashData = IEndpointTypes["student/dashboard"]["response"];
 
@@ -36,9 +44,92 @@ function StudentDashboard(): JSX.Element {
   const [status, setStatus] = useState<"loading" | "fetched" | "failed">(
     "loading",
   );
+  const [copied, setCopied] = useState(false);
   const auth = useAuthContext();
   const { theme } = useTheme();
   const navigate = useNavigate();
+
+  const shareStats: ShareStats | null = data
+    ? {
+        pull_count: data.pull_count,
+        commit_count: data.commit_count,
+        project_names: data.projects_worked.map((project) => project.name),
+      }
+    : null;
+
+  const shareText = shareStats ? buildShareText(shareStats) : "";
+
+  // Touch devices that support the Web Share API get the native share sheet.
+  // Other devices keep the X and LinkedIn buttons.
+  const canUseNativeShare =
+    typeof navigator !== "undefined" &&
+    typeof navigator.share === "function" &&
+    window.matchMedia("(pointer: coarse)").matches;
+
+  const handleShareStats = (platform: "x" | "linkedin"): void => {
+    if (!shareStats) return;
+
+    const url = encodeURIComponent(KWOC_URL);
+
+    const shareUrls = {
+      x: `https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${url}&hashtags=${SHARE_HASHTAGS}`,
+      // LinkedIn only accepts a URL; the preview comes from the site's Open Graph tags.
+      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${url}`,
+    };
+
+    window.open(shareUrls[platform], "_blank", "noopener,noreferrer");
+  };
+
+  const handleNativeShare = async (): Promise<void> => {
+    if (!shareStats) return;
+
+    try {
+      await navigator.share({
+        title: "My KWoC contributions",
+        text: shareText,
+        url: KWOC_URL,
+      });
+    } catch (error) {
+      // Closing the share sheet throws AbortError. That isn't a failure.
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      console.error("Native share failed:", error);
+    }
+  };
+
+  const handleCopy = async (): Promise<void> => {
+    if (!shareStats) return;
+
+    try {
+      await navigator.clipboard.writeText(`${shareText} ${KWOC_URL}`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (error) {
+      console.error("Could not copy share text:", error);
+    }
+  };
+
+  const handleDownloadImage = async (): Promise<void> => {
+    if (!data || !shareStats) return;
+
+    try {
+      const canvas = await drawShareImage({
+        ...shareStats,
+        name: data.name,
+        username: data.username,
+      });
+      const blob = await canvasToBlob(canvas);
+      const objectUrl = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = `kwoc-${data.username}.png`;
+      link.click();
+
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    } catch (error) {
+      console.error("Could not create share image:", error);
+    }
+  };
 
   useEffect(() => {
     async function fetchData() {
@@ -238,6 +329,7 @@ function StudentDashboard(): JSX.Element {
               <a
                 href={`https://docs.google.com/forms/d/e/${BLOG_FORMID}/viewform`}
                 target="_blank"
+                rel="noreferrer"
                 className="green"
               >
                 Submit Report
@@ -299,6 +391,66 @@ function StudentDashboard(): JSX.Element {
                 <div className="card-line" aria-hidden="true" />
               </div>
             ))}
+
+            {data.passed_end_evals && (
+              <div className="link-card">
+                <div className="card-top">
+                  <span className="card-icon" aria-hidden="true">
+                    <FiShare2 size={22} />
+                  </span>
+                  <span className="card-num" aria-hidden="true">
+                    {String(otherLinks.length + 1).padStart(2, "0")}
+                  </span>
+                </div>
+                <h3>Share Your Journey</h3>
+                <p>
+                  Inspire others by sharing your open source contributions on
+                  social media. Help spread the word about KWoC!
+                </p>
+                <div
+                  className="card-actions"
+                  style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}
+                >
+                  {canUseNativeShare ? (
+                    <Button
+                      className="blue"
+                      ariaLabel="Share your KWoC contributions"
+                      onClick={handleNativeShare}
+                    >
+                      Share
+                    </Button>
+                  ) : (
+                    <>
+                      <Button
+                        className="blue"
+                        ariaLabel="Share on X (opens in a new tab)"
+                        onClick={() => handleShareStats("x")}
+                      >
+                        Share on X
+                      </Button>
+                      <Button
+                        className="blue"
+                        ariaLabel="Share on LinkedIn (opens in a new tab)"
+                        onClick={() => handleShareStats("linkedin")}
+                      >
+                        Share on LinkedIn
+                      </Button>
+                    </>
+                  )}
+                  <Button className="blue" onClick={handleCopy}>
+                    {copied ? "Copied!" : "Copy Text"}
+                  </Button>
+                  <Button
+                    className="blue"
+                    ariaLabel="Download your KWoC stats as an image"
+                    onClick={handleDownloadImage}
+                  >
+                    Download Image
+                  </Button>
+                </div>
+                <div className="card-line" aria-hidden="true" />
+              </div>
+            )}
           </div>
         </>
       ) : status === "loading" ? (
