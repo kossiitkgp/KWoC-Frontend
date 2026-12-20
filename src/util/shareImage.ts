@@ -1,4 +1,5 @@
 import type { ShareStats } from "./share";
+import { layerFiles, layerUrl } from "../data/layers";
 
 export interface ShareImageInput extends ShareStats {
   name: string;
@@ -10,28 +11,6 @@ const HEIGHT = 630;
 
 // Same aspect ratio as the home page .stage element in index.css.
 const STAGE_RATIO = 1660 / 928;
-
-// Back to front, matching src/data/layers.ts (night theme).
-const NIGHT_LAYERS = [
-  "01-sky",
-  "02-moon",
-  "03-mountains",
-  "04-dune-01-back-right",
-  "05-dune-02-back-left",
-  "06-trees-far-left",
-  "07-trees-far-center",
-  "08-trees-right-ridge",
-  "09-trees-left-forest",
-  "10-trees-middle-left",
-  "11-trees-middle-right",
-  "12-dune-03-middle-right",
-  "13-cabin",
-  "14-dune-04-middle-left",
-  "15-dune-05-front-left",
-  "16-dune-06-front-right",
-  "17-trees-foreground-left",
-  "18-trees-foreground-right",
-];
 
 const COLORS = {
   bgStart: "#061c37",
@@ -66,9 +45,9 @@ async function drawHomeBackground(ctx: CanvasRenderingContext2D): Promise<void> 
   const x = (WIDTH - stageWidth) / 2;
   const y = (HEIGHT - stageHeight) / 2;
 
-  const base = import.meta.env.BASE_URL;
+  // Layer list comes from src/data/layers.ts, the same source the home page uses.
   const images = await Promise.all(
-    NIGHT_LAYERS.map((name) => loadImage(`${base}layers/night/${name}.svg`)),
+    layerFiles("night").map((name) => loadImage(layerUrl("night", name))),
   );
   images.forEach((img) => ctx.drawImage(img, x, y, stageWidth, stageHeight));
 
@@ -126,17 +105,19 @@ export async function drawShareImage(
   ctx.fillText("merged PRs", 80, 385);
   ctx.fillText("commits", 480, 385);
 
+  // Only draw the Projects section when there are projects to list.
   const projects = input.project_names.slice(0, 3);
+  if (projects.length > 0) {
+    ctx.fillStyle = COLORS.accent;
+    ctx.font = "bold 36px sans-serif";
+    ctx.fillText("Projects", 80, 450);
 
-  ctx.fillStyle = COLORS.accent;
-  ctx.font = "bold 36px sans-serif";
-  ctx.fillText("Projects", 80, 450);
-
-  ctx.fillStyle = COLORS.ink;
-  ctx.font = "32px sans-serif";
-  projects.forEach((project, index) => {
-    ctx.fillText(project, 80, 495 + index * 40, WIDTH - 160);
-  });
+    ctx.fillStyle = COLORS.ink;
+    ctx.font = "32px sans-serif";
+    projects.forEach((project, index) => {
+      ctx.fillText(project, 80, 495 + index * 40, WIDTH - 160);
+    });
+  }
 
   // Footer sits bottom-right so it never shares a line with the project list.
   ctx.fillStyle = COLORS.footer;
