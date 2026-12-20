@@ -49,7 +49,8 @@ function OAuth() {
           setErr(authRes.response.message);
         } else {
           const auth = authRes.response;
-          const studentRegOpen = import.meta.env.VITE_REGISTRATIONS_OPEN === "true";
+          const studentRegOpen =
+            import.meta.env.VITE_REGISTRATIONS_OPEN === "true";
           const mentorRegOpen =
             studentRegOpen || import.meta.env.VITE_MENTOR_REG_OPEN === "true";
           const regOpenForType =
