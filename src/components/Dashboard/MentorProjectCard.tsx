@@ -2,6 +2,7 @@ import { IProjectDashboardInfo } from "../../util/types";
 import Button from "../Button";
 import { FaUsers } from "react-icons/fa";
 import { FaCodeCommit, FaCodePullRequest } from "react-icons/fa6";
+import { FiAlertCircle, FiMessageSquare } from "react-icons/fi";
 import "../../styles/MentorProjectCard.css";
 import LinesChanged from "../LinesChanged";
 
@@ -9,6 +10,7 @@ function MentorProjectCard({
   id,
   name,
   project_status,
+  status_remark,
   lines_added = 0,
   lines_removed = 0,
   commit_count = 0,
@@ -19,6 +21,8 @@ function MentorProjectCard({
   description,
   secondary_mentor,
 }: IProjectDashboardInfo) {
+  const remark = status_remark?.trim();
+
   return (
     <div key={id} className="mentor-project-card">
       <div className="top">
@@ -27,6 +31,23 @@ function MentorProjectCard({
           {project_status ? "Approved" : "Awaiting Approval"}
         </span>
       </div>
+      {remark && (
+        <div
+          className={`project-remark ${project_status ? "approved" : "unapproved"}`}
+          role="note"
+          aria-label={project_status ? "Suggested Changes" : "Remarks"}
+        >
+          <div className="remark-header">
+            {project_status ? (
+              <FiMessageSquare className="remark-icon" aria-hidden="true" />
+            ) : (
+              <FiAlertCircle className="remark-icon" aria-hidden="true" />
+            )}
+            <span>{project_status ? "Suggested Changes" : "Remarks"}</span>
+          </div>
+          <p className="remark-text">{remark}</p>
+        </div>
+      )}
       <p className="description">{description}</p>
       <div className="tags">
         {tags.map((tag, index) => (
