@@ -6,7 +6,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { makeRequest } from "../util/backend";
 import { IProject } from "../util/types";
 
-const MENTOR_REG_OPEN = import.meta.env.VITE_MENTOR_REG_OPEN == "true";
+const MENTOR_REG_OPEN = import.meta.env.VITE_MENTOR_REG_OPEN === "true";
 const MIN_PROJECT_TAGS = 3;
 const MAX_PROJECT_TAGS = 8;
 

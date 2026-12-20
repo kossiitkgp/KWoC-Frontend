@@ -222,3 +222,11 @@ html[data-theme="day"] .veil::after {
     scroll-behavior: auto !important;
   }
 }
+
+.page-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 40vh;
+  margin: 0;
+}
