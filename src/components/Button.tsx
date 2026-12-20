@@ -10,6 +10,7 @@ function Button({
   disabled = false,
   variant = "",
   onClick,
+  ariaLabel,
 }: {
   children: React.ReactNode;
   icon?: React.ReactNode;
@@ -19,6 +20,7 @@ function Button({
   variant?: string;
   disabled?: boolean;
   onClick?: () => void;
+  ariaLabel?: string;
 }) {
   const btn = (
     <button
@@ -28,6 +30,7 @@ function Button({
       onClick={onClick}
       type={type}
       disabled={disabled}
+      aria-label={ariaLabel}
     >
       <div className="btn-text">{children}</div> {icon}
     </button>
