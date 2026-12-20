@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { makeRequest } from "../util/backend";
 import { IEndpointTypes } from "../util/types";
 import { useAuthContext } from "../util/auth";
@@ -45,9 +45,15 @@ function StudentDashboard(): JSX.Element {
     "loading",
   );
   const [copied, setCopied] = useState(false);
+  const copyResetTimer = useRef<number | undefined>(undefined);
   const auth = useAuthContext();
   const { theme } = useTheme();
   const navigate = useNavigate();
+
+  // Clear the "Copied!" timer if the page unmounts before it fires.
+  useEffect(() => {
+    return () => window.clearTimeout(copyResetTimer.current);
+  }, []);
 
   const shareStats: ShareStats | null = data
     ? {
@@ -102,7 +108,7 @@ function StudentDashboard(): JSX.Element {
     try {
       await navigator.clipboard.writeText(`${shareText} ${KWOC_URL}`);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      copyResetTimer.current = window.setTimeout(() => setCopied(false), 2000);
     } catch (error) {
       console.error("Could not copy share text:", error);
     }
