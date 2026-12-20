@@ -36,7 +36,7 @@ function OAuth() {
     requestedCodeRef.current = oauthCode;
 
     const loginHandler = async () => {
-      const { userData, onLogin } = authContextRef.current;
+      const { userData, onLogin, onLogout } = authContextRef.current;
       try {
         const authRes = await makeRequest("oauth", "post", {
           code: oauthCode,
@@ -49,6 +49,17 @@ function OAuth() {
           setErr(authRes.response.message);
         } else {
           const auth = authRes.response;
+          const studentRegOpen = import.meta.env.VITE_REGISTRATIONS_OPEN === "true";
+          const mentorRegOpen =
+            studentRegOpen || import.meta.env.VITE_MENTOR_REG_OPEN === "true";
+          const regOpenForType =
+            auth.type === "mentor" ? mentorRegOpen : studentRegOpen;
+
+          if (auth.is_new_user && !regOpenForType) {
+            onLogout(false);
+            setErr("Registrations are closed.");
+            return;
+          }
 
           onLogin({
             jwt: auth.jwt,

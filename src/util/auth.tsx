@@ -56,7 +56,7 @@ interface IAuthContext {
   ) => void;
   onLogin: (auth: ILocalStorageAuthObj) => void;
   onRegister: (auth: IUserAuthData) => void;
-  onLogout: () => void;
+  onLogout: (redirectToHome?: boolean) => void;
 }
 
 const DEFAULT_AUTH_CONTEXT: IAuthContext = {
@@ -181,14 +181,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     updateAuth(newUserAuth);
   };
 
-  const onLogout = () => {
+  const onLogout = (redirectToHome = true) => {
     localStorage.removeItem("auth");
 
     setIsAuthenticated(false);
     setIsRegistered(false);
     setUserAuth(DEFAULT_AUTH_OBJ);
 
-    navigate("/");
+    if (redirectToHome) {
+      navigate("/");
+    }
   };
 
   // Load the profile once
