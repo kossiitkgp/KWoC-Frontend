@@ -38,7 +38,9 @@ function drawGradientFallback(ctx: CanvasRenderingContext2D): void {
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 }
 
-async function drawHomeBackground(ctx: CanvasRenderingContext2D): Promise<void> {
+async function drawHomeBackground(
+  ctx: CanvasRenderingContext2D,
+): Promise<void> {
   // "Cover" fit, the same as the home page .stage: fill the card, centre vertically.
   const stageWidth = Math.max(WIDTH, HEIGHT * STAGE_RATIO);
   const stageHeight = Math.max(HEIGHT, WIDTH / STAGE_RATIO);

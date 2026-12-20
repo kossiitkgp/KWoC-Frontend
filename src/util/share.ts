@@ -1,7 +1,6 @@
 export const KWOC_URL = "https://kwoc.kossiitkgp.org";
 export const SHARE_HASHTAGS = "KWoC,OpenSource,KOSS";
 
-
 const MAX_MESSAGE_LENGTH = 220;
 const MAX_PROJECTS_SHOWN = 3;
 const GENERAL_MESSAGE =
