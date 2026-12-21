@@ -13,10 +13,23 @@ export interface IOverallStats {
   gen_time: number;
 }
 
+export interface IStudentStats {
+  name: string;
+  username: string;
+  pull_count: number;
+  commit_count: number;
+  lines_added: number;
+  lines_removed: number;
+}
+
 export interface IEndpointTypes {
   "stats/overall": {
     request: null;
     response: IOverallStats[] | null;
+  };
+  "stats/students": {
+    request: null;
+    response: IStudentStats[];
   };
   oauth: {
     request: {
