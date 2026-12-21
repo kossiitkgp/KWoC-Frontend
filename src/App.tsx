@@ -15,7 +15,7 @@ import OAuth from "./pages/OAuth";
 import Faq from "./pages/FAQPage";
 import Projects from "./pages/Projects";
 
-// Dashboards and the project form are loaded only when visited.
+// Loaded only when a user visits these routes.
 const StudentDashboard = lazy(() => import("./pages/StudentDashboard"));
 const MentorDashboard = lazy(() => import("./pages/MentorDashboard"));
 const AdminDashboard = lazy(() => import("./pages/Admin"));
@@ -84,17 +84,15 @@ function AppShell() {
           <Route path="/admin" element={<AdminDashboard />} />
 
           {MENTOR_REG_OPEN && (
-            <>
-              <Route
-                path={"/project/form"}
-                element={<ProjectForm isEditing={false} />}
-              />
-              <Route
-                path={"/project/form/:id"}
-                element={<ProjectForm isEditing={true} />}
-              />
-            </>
+            <Route
+              path={"/project/form"}
+              element={<ProjectForm isEditing={false} />}
+            />
           )}
+          <Route
+            path={"/project/form/:id"}
+            element={<ProjectForm isEditing={true} />}
+          />
 
           <Route path="/oauth" element={<OAuth />} />
         </Routes>
