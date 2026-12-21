@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import "./styles/constants.css";
 import { AuthProvider } from "./util/auth";
@@ -14,10 +14,12 @@ import RegForm from "./pages/RegForm";
 import OAuth from "./pages/OAuth";
 import Faq from "./pages/FAQPage";
 import Projects from "./pages/Projects";
-import StudentDashboard from "./pages/StudentDashboard";
-import MentorDashboard from "./pages/MentorDashboard";
-import AdminDashboard from "./pages/Admin";
-import ProjectForm from "./pages/ProjectForm";
+
+// Loaded only when a user visits these routes.
+const StudentDashboard = lazy(() => import("./pages/StudentDashboard"));
+const MentorDashboard = lazy(() => import("./pages/MentorDashboard"));
+const AdminDashboard = lazy(() => import("./pages/Admin"));
+const ProjectForm = lazy(() => import("./pages/ProjectForm"));
 
 const MENTOR_REG_OPEN = import.meta.env.VITE_MENTOR_REG_OPEN === "true";
 
@@ -54,45 +56,47 @@ function AppShell() {
         </div>
       )}
       {!isTimeline && <Header />}
-      <Routes>
-        <Route index element={<Home />} />
-        <Route path="/timeline" element={<TimelinePage />} />
-        <Route path="/faq" element={<Faq />} />
-        <Route path="/projects" element={<Projects />} />
+      <Suspense fallback={<p className="page-loading">Loading...</p>}>
+        <Routes>
+          <Route index element={<Home />} />
+          <Route path="/timeline" element={<TimelinePage />} />
+          <Route path="/faq" element={<Faq />} />
+          <Route path="/projects" element={<Projects />} />
 
-        <Route
-          path={ROUTER_PATHS.MENTOR_FORM}
-          element={<RegForm isStudent={false} />}
-        />
-        <Route
-          path={ROUTER_PATHS.STUDENT_FORM}
-          element={<RegForm isStudent={true} />}
-        />
-
-        <Route
-          path={ROUTER_PATHS.STUDENT_DASHBOARD}
-          element={<StudentDashboard />}
-        />
-        <Route
-          path={ROUTER_PATHS.MENTOR_DASHBOARD}
-          element={<MentorDashboard />}
-        />
-
-        <Route path="/admin" element={<AdminDashboard />} />
-
-        {MENTOR_REG_OPEN && (
           <Route
-            path={"/project/form"}
-            element={<ProjectForm isEditing={false} />}
+            path={ROUTER_PATHS.MENTOR_FORM}
+            element={<RegForm isStudent={false} />}
           />
-        )}
-        <Route
-          path={"/project/form/:id"}
-          element={<ProjectForm isEditing={true} />}
-        />
+          <Route
+            path={ROUTER_PATHS.STUDENT_FORM}
+            element={<RegForm isStudent={true} />}
+          />
 
-        <Route path="/oauth" element={<OAuth />} />
-      </Routes>
+          <Route
+            path={ROUTER_PATHS.STUDENT_DASHBOARD}
+            element={<StudentDashboard />}
+          />
+          <Route
+            path={ROUTER_PATHS.MENTOR_DASHBOARD}
+            element={<MentorDashboard />}
+          />
+
+          <Route path="/admin" element={<AdminDashboard />} />
+
+          {MENTOR_REG_OPEN && (
+            <Route
+              path={"/project/form"}
+              element={<ProjectForm isEditing={false} />}
+            />
+          )}
+          <Route
+            path={"/project/form/:id"}
+            element={<ProjectForm isEditing={true} />}
+          />
+
+          <Route path="/oauth" element={<OAuth />} />
+        </Routes>
+      </Suspense>
       {!isTimeline && <Footer />}
     </div>
   );
