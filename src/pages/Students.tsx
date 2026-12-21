@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { FaSearch, FaTimes } from "react-icons/fa";
 import { Link } from "react-router-dom";
+import LinesChanged from "../components/LinesChanged";
 import "../styles/students.css";
 import { makeRequest } from "../util/backend";
 import { IStudentStats } from "../util/types";
@@ -13,9 +14,14 @@ function Students() {
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
+    const controller = new AbortController();
+
     async function fetchStudents() {
       try {
-        const result = await makeRequest("stats/students", "get");
+        const result = await makeRequest("stats/students", "get", null, null, {
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
         if (result.is_ok) {
           setStudents(result.response);
           setStatus("fetched");
@@ -24,12 +30,17 @@ function Students() {
           setStatus("failed");
         }
       } catch (error) {
+        if (controller.signal.aborted) return;
         console.error("Error fetching student stats:", error);
         setStatus("failed");
       }
     }
 
     fetchStudents();
+
+    return () => {
+      controller.abort();
+    };
   }, []);
 
   const filteredStudents = useMemo(() => {
@@ -65,7 +76,7 @@ function Students() {
           <div className="students-search search-bar">
             <FaSearch className="search-icon" aria-hidden="true" />
             <input
-              type="search"
+              type="text"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="Search by name or GitHub username..."
@@ -106,12 +117,13 @@ function Students() {
                       <dt>Commits</dt>
                       <dd>{student.commit_count.toLocaleString()}</dd>
                     </div>
-                    <div>
+                    <div className="student-card-lines">
                       <dt>Lines changed</dt>
                       <dd>
-                        {(
-                          student.lines_added + student.lines_removed
-                        ).toLocaleString()}
+                        <LinesChanged
+                          lines_added={student.lines_added}
+                          lines_removed={student.lines_removed}
+                        />
                       </dd>
                     </div>
                   </dl>

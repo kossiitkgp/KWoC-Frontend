@@ -13,9 +13,17 @@ function StudentStats() {
   >("loading");
 
   useEffect(() => {
+    const controller = new AbortController();
+
+    setStatus("loading");
+    setStudent(null);
+
     async function fetchStudent() {
       try {
-        const result = await makeRequest("stats/students", "get");
+        const result = await makeRequest("stats/students", "get", null, null, {
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
         if (result.is_ok) {
           const match = result.response.find(
             (entry) => entry.username.toLowerCase() === username?.toLowerCase(),
@@ -27,12 +35,17 @@ function StudentStats() {
           setStatus("failed");
         }
       } catch (error) {
+        if (controller.signal.aborted) return;
         console.error("Error fetching student stats:", error);
         setStatus("failed");
       }
     }
 
     fetchStudent();
+
+    return () => {
+      controller.abort();
+    };
   }, [username]);
 
   return (
