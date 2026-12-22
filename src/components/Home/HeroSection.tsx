@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import { useTheme } from "../ThemeContext";
 import Button from "../Button";
+import TechText from "./TechText";
 import "../../styles/Home/hero.css";
 import { useAuthContext } from "../../util/auth";
 import {
@@ -28,9 +30,25 @@ const MANUALS = {
   },
 } as const;
 
+const getHeroFontSize = () => {
+  if (typeof window === "undefined") return 72;
+  if (window.innerWidth <= 768) return 36;
+  return Math.min(72, Math.max(42, Math.round(window.innerWidth * 0.052)));
+};
+
 function HeroSection() {
   const auth = useAuthContext();
   const { theme } = useTheme();
+  const [titleFontSize, setTitleFontSize] = useState(getHeroFontSize);
+
+  useEffect(() => {
+    const onResize = () => setTitleFontSize(getHeroFontSize());
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const titleHeightPx = Math.round(titleFontSize * 2.85);
+  const accentHex = theme === "day" ? "#144659" : "#b8e3ff";
 
   const handleLogin = (userType: string) => {
     auth.setUserType(userType as UserType);
@@ -40,13 +58,31 @@ function HeroSection() {
   return (
     <div className="hero">
       <div className="quote">"A winter worth committing to."</div>
-      <div className="title">
-        Kharagpur{" "}
-        <span className="highlight">
-          Winter <br /> of Code
-        </span>{" "}
-        2026
-      </div>
+      <h1 className="title" aria-label="Kharagpur Winter of Code 2026">
+        <TechText
+          text={"Kharagpur Winter\nof Code 2026"}
+          fontWeight={900}
+          fontSize={titleFontSize}
+          letterSpacing={0}
+          color="currentColor"
+          accentColor={accentHex}
+          highlights={["Winter", "of", "Code"]}
+          iceGradient
+          reveal="letter"
+          dashLength={4}
+          dashGap={4}
+          specks={12}
+          intro="none"
+          introDuration={2}
+          clickKick
+          guides={false}
+          lineStyle="solid"
+          speed={0.22}
+          bounce={0.65}
+          selection={false}
+          style={{ height: `${titleHeightPx}px` }}
+        />
+      </h1>
 
       <div className="actions">
         {auth.isAuthenticated ? (

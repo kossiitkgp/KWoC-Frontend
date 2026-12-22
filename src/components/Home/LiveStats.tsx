@@ -1,10 +1,14 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { makeRequest } from "../../util/backend";
 import { IOverallStats } from "../../util/types";
+import { useNearViewport } from "../useNearViewport";
+const CountUp = lazy(() => import("./CountUp"));
 import "../../styles/Home/liveStats.css";
 
 const REFRESH_INTERVAL_MS = 60_000;
-const formatTotal = new Intl.NumberFormat();
+const formatTotal = new Intl.NumberFormat(undefined, {
+  maximumFractionDigits: 0,
+}).format;
 const metrics = [
   ["total_commit_count", "Total commits"],
   ["total_pull_count", "Total PRs"],
@@ -13,6 +17,7 @@ const metrics = [
 ] as const;
 
 function LiveStats() {
+  const { ref, near } = useNearViewport();
   const [stats, setStats] = useState<IOverallStats | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "empty" | "error">(
     "loading",
@@ -64,7 +69,11 @@ function LiveStats() {
   };
 
   return (
-    <section className="live-stats" aria-labelledby="live-stats-title">
+    <section
+      ref={ref}
+      className="live-stats"
+      aria-labelledby="live-stats-title"
+    >
       <h2 id="live-stats-title">
         Live <span className="hl">KWoC</span> stats
       </h2>
@@ -72,7 +81,23 @@ function LiveStats() {
         {metrics.map(([key, label]) => (
           <div className="live-stats-metric" key={key}>
             <dt>{label}</dt>
-            <dd>{stats ? formatTotal.format(stats[key]) : "—"}</dd>
+            <dd>
+              {stats ? (
+                near ? (
+                  <Suspense fallback={formatTotal(stats[key])}>
+                    <CountUp
+                      to={stats[key]}
+                      formatter={formatTotal}
+                      duration={1}
+                    />
+                  </Suspense>
+                ) : (
+                  formatTotal(stats[key])
+                )
+              ) : (
+                "—"
+              )}
+            </dd>
           </div>
         ))}
       </dl>

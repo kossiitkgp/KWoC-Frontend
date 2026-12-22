@@ -1,9 +1,9 @@
-import { Link, useLocation } from "react-router-dom";
-import KWoCLogo from "../assets/kwoc_logo.webp";
+import { useLocation } from "react-router-dom";
 import sunIcon from "../assets/sun.svg";
 import moonIcon from "../assets/moon.svg";
 import "../styles/header.css";
 import Button from "./Button";
+import GooeyNav from "./GooeyNav";
 import { FaArrowRight } from "react-icons/fa";
 import { useMediaQuery } from "react-responsive";
 import { FiMenu, FiX } from "react-icons/fi";
@@ -27,12 +27,22 @@ export function ThemeButton() {
   );
 }
 
+const navigationItems = [
+  { label: "Home", href: "/" },
+  { label: "Projects", href: "/projects" },
+  { label: "Timeline", href: "/timeline" },
+  { label: "FAQs", href: "/faq" },
+];
+
 function Header() {
   const isMobile = useMediaQuery({ query: "(max-width: 768px)" });
   const auth = useAuthContext();
   const headerRef = useRef<HTMLDivElement>(null);
 
-  const path = useLocation().pathname;
+  const { theme } = useTheme();
+  const isDay = theme === "day";
+  const path = useLocation().pathname.toLowerCase().replace(/\/+$/, "") || "/";
+  const activeIndex = navigationItems.findIndex((item) => item.href === path);
 
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -66,40 +76,21 @@ function Header() {
 
   return (
     <div className="header" ref={headerRef}>
-      <Link to="/" className="header-logo">
-        <img src={KWoCLogo} width={50} alt="KWoC" />
-      </Link>
+      <div className="header-logo" aria-hidden="true" />
 
       {(!isMobile || menuOpen) && (
-        <div className="nav" id="primary-navigation">
-          <Link
-            to="/"
-            className={`nav-link ${path === "/" ? "active" : ""}`}
-            onClick={() => setMenuOpen(false)}
-          >
-            Home
-          </Link>
-          <Link
-            to="/projects"
-            className={`nav-link ${path === "/projects" ? "active" : ""}`}
-            onClick={() => setMenuOpen(false)}
-          >
-            Projects
-          </Link>
-          <Link
-            to="/timeline"
-            className={`nav-link ${path === "/timeline" ? "active" : ""}`}
-            onClick={() => setMenuOpen(false)}
-          >
-            Timeline
-          </Link>
-          <Link
-            to="/faq"
-            className={`nav-link ${path === "/faq" ? "active" : ""}`}
-            onClick={() => setMenuOpen(false)}
-          >
-            FAQs
-          </Link>
+        <GooeyNav
+          id="primary-navigation"
+          className="nav"
+          items={navigationItems}
+          activeIndex={activeIndex}
+          onNavigate={() => setMenuOpen(false)}
+          theme={isDay ? "light" : "dark"}
+          color={isDay ? "#144659" : "#b8e3ff"}
+          activeTextColor={isDay ? "#f7fbff" : "#09294a"}
+          frame={false}
+          spread={24}
+        >
           {auth.isRegistered ? (
             <Button icon={<FaArrowRight size={12} />} to={auth.dashboardLink}>
               Dashboard
@@ -111,7 +102,7 @@ function Header() {
           ) : (
             <></>
           )}
-        </div>
+        </GooeyNav>
       )}
 
       <div className="header-actions">

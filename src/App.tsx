@@ -8,6 +8,8 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import Scene from "./components/Scene";
 import Snow from "./components/Snow";
+import SnowballBurst from "./components/SnowballBurst";
+import PenguinMascot from "./components/PenguinMascot";
 import Home from "./pages/Home";
 import TimelinePage from "./pages/Timeline";
 import RegForm from "./pages/RegForm";
@@ -98,6 +100,8 @@ function AppShell() {
         </Routes>
       </Suspense>
       {!isTimeline && <Footer />}
+      <PenguinMascot />
+      <SnowballBurst />
     </div>
   );
 }
