@@ -1,7 +1,13 @@
+import { createOAuthState } from "./oauth";
+
 const CLIENT_ID = import.meta.env.VITE_GH_OAUTH_CLIENT_ID;
 const SCOPE = "read:user user:email";
 
-export const GITHUB_OAUTH_URL = `https://github.com/login/oauth/authorize?client_id=${CLIENT_ID}&scope=${encodeURIComponent(SCOPE)}`;
+/** Build the GitHub OAuth URL with a fresh random `state` for this login. */
+export function githubOAuthUrl(): string {
+  const state = createOAuthState();
+  return `https://github.com/login/oauth/authorize?client_id=${CLIENT_ID}&scope=${encodeURIComponent(SCOPE)}&state=${state}`;
+}
 export const KOSS_CONTACT_EMAIL = "contact@kossiitkgp.org";
 
 export enum ROUTER_PATHS {

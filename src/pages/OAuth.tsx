@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAuthContext } from "../util/auth";
 import { useLocation, useNavigate } from "react-router-dom";
 import { makeRequest } from "../util/backend";
+import { clearOAuthState, verifyOAuthState } from "../util/oauth";
 
 function OAuth() {
   const authContext = useAuthContext();
@@ -23,10 +24,18 @@ function OAuth() {
   useEffect(() => {
     const urlParams = new URLSearchParams(search);
     const oauthCode = urlParams.get("code");
+    const oauthError = urlParams.get("error");
 
-    if (oauthCode === null) {
-      setErr("No OAuth code found. Redirecting to home page.");
-      navigate("/");
+    if (oauthError !== null || oauthCode === null) {
+      // GitHub sent the user back without a code (e.g. they declined):
+      // drop the stored state so it cannot be replayed, and keep the
+      // message on screen instead of navigating away from it.
+      clearOAuthState();
+      setErr(
+        oauthError !== null
+          ? "GitHub login was not completed. Please try again."
+          : "No OAuth code found. Please try logging in again.",
+      );
       return;
     }
 
@@ -34,6 +43,14 @@ function OAuth() {
       return;
     }
     requestedCodeRef.current = oauthCode;
+
+    // Verify after the single-run guard above: StrictMode runs this
+    // effect twice in development, and verifyOAuthState consumes the
+    // stored state, so a second run must not verify (and fail) again.
+    if (!verifyOAuthState(urlParams.get("state"))) {
+      setErr("Login state did not match. Please try logging in again.");
+      return;
+    }
 
     const loginHandler = async () => {
       const { userData, onLogin, onLogout } = authContextRef.current;
