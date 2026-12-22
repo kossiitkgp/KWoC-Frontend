@@ -7,32 +7,17 @@
   z-index: 20;
 
   & .header-logo {
-    display: flex;
-    align-items: center;
+    width: 38px;
+    flex-shrink: 0;
   }
 
   & .nav {
-    display: flex;
-    gap: 4em;
+    --gn-gap: clamp(4px, 1.3vw, 18px);
     align-items: center;
-    font-size: 14px;
-    color: var(--muted);
+    gap: 12px;
 
-    & .nav-link {
-      text-decoration: none;
-      color: inherit;
+    & .gooey-nav__link {
       font-weight: 600;
-      transition: color 0.2s ease;
-    }
-
-    & .nav-link.active {
-      color: var(--accent);
-      text-decoration: underline;
-    }
-
-    & .nav-link:hover {
-      text-decoration: underline;
-      color: var(--ink);
     }
   }
 
@@ -95,6 +80,16 @@ html[data-theme="day"] .theme-toggle:hover .theme-toggle-icon {
       padding: 14px 20px;
       border-radius: 8px;
       min-width: 160px;
+      align-items: stretch;
+
+      & .gooey-nav__list {
+        flex-direction: column;
+      }
+
+      & .gooey-nav__link {
+        width: 100%;
+        justify-content: center;
+      }
     }
   }
 }
