@@ -1,8 +1,10 @@
 import React, {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { useNavigate } from "react-router-dom";
@@ -74,21 +76,69 @@ const DEFAULT_AUTH_CONTEXT: IAuthContext = {
   onLogout: () => {},
 };
 
-const getLsAuthObj = () => {
-  const lsAuthKey = localStorage.getItem("auth");
+const AUTH_STORAGE_KEY = "auth";
 
-  if (lsAuthKey !== null) {
-    const auth = JSON.parse(lsAuthKey) as ILocalStorageAuthObj;
-    return auth;
+function isValidUserType(value: unknown): value is UserType {
+  return value === "mentor" || value === "student";
+}
+
+function isValidAuthObj(value: unknown): value is ILocalStorageAuthObj {
+  if (typeof value !== "object" || value === null) return false;
+  const obj = value as Record<string, unknown>;
+  if (typeof obj.jwt !== "string" || typeof obj.isRegistered !== "boolean") {
+    return false;
   }
+  if (typeof obj.userData !== "object" || obj.userData === null) {
+    return false;
+  }
+  const user = obj.userData as Record<string, unknown>;
+  return (
+    typeof user.username === "string" &&
+    typeof user.name === "string" &&
+    typeof user.email === "string" &&
+    isValidUserType(user.type) &&
+    (user.college === undefined ||
+      user.college === null ||
+      typeof user.college === "string")
+  );
+}
 
-  return null;
+const getLsAuthObj = (): ILocalStorageAuthObj | null => {
+  try {
+    const lsAuthKey = localStorage.getItem(AUTH_STORAGE_KEY);
+    if (lsAuthKey === null) return null;
+
+    const parsed: unknown = JSON.parse(lsAuthKey);
+    if (isValidAuthObj(parsed)) {
+      return parsed;
+    }
+
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+    return null;
+  } catch {
+    try {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+    } catch {
+      /* ignore storage errors */
+    }
+    return null;
+  }
 };
 
-const getLsAuthJwt = () => {
-  const auth = getLsAuthObj();
-  if (auth === null) return null;
-  else return auth.jwt;
+const saveLsAuthObj = (auth: ILocalStorageAuthObj): void => {
+  try {
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(auth));
+  } catch {
+    /* ignore storage errors */
+  }
+};
+
+const clearLsAuthObj = (): void => {
+  try {
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+  } catch {
+    /* ignore storage errors */
+  }
 };
 
 const AuthContext = createContext<IAuthContext>(DEFAULT_AUTH_CONTEXT);
@@ -98,141 +148,137 @@ export const useAuthContext = () => useContext(AuthContext);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
 
-  const lsAuthJwt = getLsAuthJwt();
-  const [isAuthenticated, setIsAuthenticated] = useState(
-    lsAuthJwt !== null && lsAuthJwt !== "",
-  );
-
   const [userAuth, setUserAuth] = useState<ILocalStorageAuthObj>(
-    getLsAuthObj() ?? DEFAULT_AUTH_OBJ,
+    () => getLsAuthObj() ?? DEFAULT_AUTH_OBJ,
+  );
+  const userAuthRef = useRef(userAuth);
+  userAuthRef.current = userAuth;
+  const initialJwtRef = useRef(userAuth.jwt);
+  const initialCollegeRef = useRef(userAuth.userData.college);
+
+  const [isAuthenticated, setIsAuthenticated] = useState(
+    () => userAuth.jwt !== "",
   );
 
-  const [isRegistered, setIsRegistered] = useState(userAuth.isRegistered);
+  const [isRegistered, setIsRegistered] = useState(() => userAuth.isRegistered);
 
-  const [formLink, setFormLink] = useState<IAuthContext["formLink"]>(
+  const formLink: IAuthContext["formLink"] =
     userAuth.userData.type === "mentor"
       ? ROUTER_PATHS.MENTOR_FORM
-      : ROUTER_PATHS.STUDENT_FORM,
-  );
+      : ROUTER_PATHS.STUDENT_FORM;
 
-  const [dashboardLink, setDashboardLink] = useState<
-    IAuthContext["dashboardLink"]
-  >(
+  const dashboardLink: IAuthContext["dashboardLink"] =
     userAuth.userData.type === "mentor"
       ? ROUTER_PATHS.MENTOR_DASHBOARD
-      : ROUTER_PATHS.STUDENT_DASHBOARD,
-  );
+      : ROUTER_PATHS.STUDENT_DASHBOARD;
 
-  const setUserType = (type: UserType) => {
-    setUserAuth({
-      ...userAuth,
+  const setUserType = useCallback((type: UserType) => {
+    const next: ILocalStorageAuthObj = {
+      ...userAuthRef.current,
       userData: {
-        ...userAuth.userData,
+        ...userAuthRef.current.userData,
         type,
       },
-    });
-    setFormLink(
-      type === "student" ? ROUTER_PATHS.STUDENT_FORM : ROUTER_PATHS.MENTOR_FORM,
-    );
-    setDashboardLink(
-      type === "student"
-        ? ROUTER_PATHS.STUDENT_DASHBOARD
-        : ROUTER_PATHS.MENTOR_DASHBOARD,
-    );
-  };
+    };
+    userAuthRef.current = next;
+    saveLsAuthObj(next);
+    setUserAuth(next);
+  }, []);
 
-  const updateUserData = (
-    name: string,
-    email: string,
-    college: string | undefined = undefined,
-  ) => {
-    setUserAuth({
-      ...userAuth,
-      userData: {
-        ...userAuth.userData,
-        name: name,
-        email: email,
-        college: college,
-      },
-    });
-  };
+  const updateUserData = useCallback(
+    (name: string, email: string, college: string | undefined = undefined) => {
+      const next: ILocalStorageAuthObj = {
+        ...userAuthRef.current,
+        userData: {
+          ...userAuthRef.current.userData,
+          name,
+          email,
+          college,
+        },
+      };
+      userAuthRef.current = next;
+      saveLsAuthObj(next);
+      setUserAuth(next);
+    },
+    [],
+  );
 
-  const updateAuth = (auth: ILocalStorageAuthObj) => {
-    setUserAuth(auth);
-  };
-
-  const onLogin = (auth: ILocalStorageAuthObj) => {
-    setIsAuthenticated(true);
-    setUserType(auth.userData.type);
+  const onLogin = useCallback((auth: ILocalStorageAuthObj) => {
+    userAuthRef.current = auth;
+    saveLsAuthObj(auth);
+    setIsAuthenticated(auth.jwt !== "");
     setIsRegistered(auth.isRegistered);
-    updateAuth(auth);
-  };
+    setUserAuth(auth);
+  }, []);
 
-  const onRegister = (userData: IUserAuthData) => {
-    setIsRegistered(true);
-    setUserType(userData.type);
-
-    const newUserAuth = {
-      ...userAuth,
+  const onRegister = useCallback((userData: IUserAuthData) => {
+    const next: ILocalStorageAuthObj = {
+      ...userAuthRef.current,
       userData,
       isRegistered: true,
     };
-
-    updateAuth(newUserAuth);
-  };
-
-  const onLogout = (redirectToHome = true) => {
-    localStorage.removeItem("auth");
-
-    setIsAuthenticated(false);
-    setIsRegistered(false);
-    setUserAuth(DEFAULT_AUTH_OBJ);
-
-    if (redirectToHome) {
-      navigate("/");
-    }
-  };
-
-  // Load the profile once
-  useEffect(() => {
-    if (isAuthenticated) {
-      makeRequest("profile", "get", null, userAuth.jwt)
-        .then(({ response, is_ok }) => {
-          if (is_ok) {
-            onRegister({
-              username: response.username,
-              name: response.name,
-              email: response.email,
-              college: userAuth.userData.college,
-              type: response.type,
-            });
-          } else {
-            if (response.status_code === 400) {
-              setIsRegistered(false);
-            } else {
-              onLogout();
-            }
-          }
-        })
-        .catch((err) => {
-          console.log("Error fetching profile from the backend: ", err);
-        });
-    }
+    userAuthRef.current = next;
+    saveLsAuthObj(next);
+    setIsRegistered(true);
+    setUserAuth(next);
   }, []);
 
-  useEffect(() => {
-    localStorage.setItem("auth", JSON.stringify(userAuth));
-  }, [userAuth]);
+  const onLogout = useCallback(
+    (redirectToHome = true) => {
+      userAuthRef.current = DEFAULT_AUTH_OBJ;
+      clearLsAuthObj();
 
-  useEffect(() => {
-    const auth = getLsAuthObj();
+      setIsAuthenticated(false);
+      setIsRegistered(false);
+      setUserAuth(DEFAULT_AUTH_OBJ);
 
-    if (auth !== null) {
-      setUserAuth(auth);
-      if (auth.jwt !== "" && auth.jwt !== null) setIsAuthenticated(true);
-      setIsRegistered(auth.isRegistered);
-    }
-  }, [navigate]);
+      if (redirectToHome) {
+        navigate("/");
+      }
+    },
+    [navigate],
+  );
+
+  // Load the profile once on mount if a stored JWT exists
+  useEffect(() => {
+    const jwt = initialJwtRef.current;
+    if (!jwt) return;
+
+    let cancelled = false;
+    makeRequest("profile", "get", null, jwt)
+      .then(({ response, is_ok }) => {
+        if (cancelled) return;
+        if (is_ok) {
+          onRegister({
+            username: response.username,
+            name: response.name,
+            email: response.email,
+            college: initialCollegeRef.current,
+            type: response.type,
+          });
+        } else if (response.status_code === 400) {
+          const next: ILocalStorageAuthObj = {
+            ...userAuthRef.current,
+            isRegistered: false,
+          };
+          userAuthRef.current = next;
+          saveLsAuthObj(next);
+          setIsRegistered(false);
+          setUserAuth(next);
+        } else {
+          onLogout();
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          console.log("Error fetching profile from the backend: ", err);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [onLogout, onRegister]);
 
   const value = useMemo(
     () => ({
@@ -248,7 +294,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       onLogout,
       updateUserData,
     }),
-    [isAuthenticated, userAuth, onLogin, onRegister, onLogout, updateUserData],
+    [
+      isAuthenticated,
+      isRegistered,
+      userAuth,
+      formLink,
+      dashboardLink,
+      setUserType,
+      onLogin,
+      onRegister,
+      onLogout,
+      updateUserData,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
