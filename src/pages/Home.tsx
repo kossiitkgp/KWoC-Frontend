@@ -3,6 +3,8 @@ import HeroSection from "../components/Home/HeroSection";
 import LiveStats from "../components/Home/LiveStats";
 import WhySection from "../components/Home/WhyKwocSection";
 
+import "../styles/Home/headingUnderline.css";
+
 function Home() {
   return (
     <div>

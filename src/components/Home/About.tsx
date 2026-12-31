@@ -3,7 +3,7 @@ import "../../styles/Home/about.css";
 function About() {
   return (
     <div className="about" id="about">
-      <h1>
+      <h1 className="home-heading-underline">
         About <span className="hl">KWOC</span>
       </h1>
       <p>

@@ -17,6 +17,16 @@
   }
 
   & .title {
+    position: relative;
+    z-index: 2;
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+
+    & .title-word {
+      display: inline-block;
+    }
+
     font-size: clamp(42px, 5.2vw, 72px);
     font-weight: 900;
     line-height: 1.08;
@@ -24,7 +34,30 @@
     color: var(--ink);
 
     & .highlight {
+      --ice-base: var(--accent);
       color: var(--accent);
+    }
+
+    @supports (background-clip: text) and
+      (color: color-mix(in srgb, white, blue)) {
+      & .title-word {
+        background-image: repeating-linear-gradient(
+            127deg,
+            transparent 0 15px,
+            #d8f4ff66 16px,
+            transparent 18px 33px
+          ),
+          linear-gradient(
+            177deg,
+            white 0 26%,
+            #d8f4ff 29%,
+            var(--ice-base, var(--ink)) 33% 60%,
+            color-mix(in srgb, var(--ice-base, var(--ink)) 75%, #53869c) 62%
+          );
+        background-clip: text;
+        color: transparent;
+        -webkit-text-stroke: 0.5px var(--ice-base, var(--ink));
+      }
     }
   }
 

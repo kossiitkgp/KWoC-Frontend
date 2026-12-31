@@ -1,10 +1,14 @@
 import { Link } from "react-router-dom";
 import "../styles/footer.css";
+import { lazy, Suspense } from "react";
+import { useNearViewport } from "./useNearViewport";
+const FadeContent = lazy(() => import("./FadeContent"));
 import { DISCORD_INVITE } from "../util/constants";
 
 function Footer() {
-  return (
-    <footer className="footer">
+  const { ref, near } = useNearViewport();
+  const content = (
+    <>
       <div className="footer-hero">
         <div className="footer-wordmark" aria-hidden="true">
           KWoC
@@ -61,6 +65,25 @@ function Footer() {
       <div className="footer-bottom">
         <div className="koss">With ❤️ by KOSS</div>
       </div>
+    </>
+  );
+  return (
+    <footer className="footer" ref={ref}>
+      {near ? (
+        <Suspense fallback={content}>
+          <FadeContent
+            effect="mist"
+            duration={1.8}
+            ease="power2.out"
+            stagger={0.1}
+            threshold={0.1}
+          >
+            {content}
+          </FadeContent>
+        </Suspense>
+      ) : (
+        content
+      )}
     </footer>
   );
 }

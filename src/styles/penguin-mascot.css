@@ -1,0 +1,634 @@
+.penguin-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 35;
+  overflow: hidden;
+}
+
+.penguin-actor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 82px;
+  height: 90px;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  outline: none;
+  will-change: transform;
+  transform-origin: center bottom;
+}
+
+.penguin-actor[data-state="dragging"] {
+  cursor: grabbing;
+}
+
+.penguin-actor[data-state="sleeping"] {
+  cursor: pointer;
+}
+
+.penguin-actor:focus-visible .penguin-focus-ring {
+  opacity: 1;
+}
+
+.penguin-focus-ring {
+  position: absolute;
+  inset: -5px;
+  border-radius: 16px;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 3px rgba(113, 189, 236, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.penguin-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 48px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(6, 20, 38, 0.35);
+  transform: translateX(-50%);
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+  pointer-events: none;
+}
+
+html[data-theme="day"] .penguin-shadow {
+  background: rgba(11, 34, 46, 0.22);
+}
+
+.penguin-actor[data-state="dragging"] .penguin-shadow {
+  transform: translateX(-50%) scale(0.72);
+  opacity: 0.45;
+}
+
+.penguin-actor[data-state="sleeping"] .penguin-shadow {
+  transform: translateX(-50%) scaleX(1.12);
+  opacity: 0.85;
+}
+
+.penguin-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: center bottom;
+}
+
+.penguin-flip {
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  transition: transform 0.18s ease-out;
+}
+
+.penguin-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 4px 8px rgba(4, 15, 30, 0.35));
+}
+
+html[data-theme="night"] .penguin-svg,
+:root:not([data-theme="day"]) .penguin-svg {
+  filter: drop-shadow(0 0 1px rgba(211, 235, 255, 0.45))
+    drop-shadow(0 4px 10px rgba(4, 15, 30, 0.45));
+}
+
+/* Articulate SVG part transforms */
+.penguin-body-group,
+.penguin-head-group,
+.penguin-flipper-left,
+.penguin-flipper-right,
+.penguin-foot-left,
+.penguin-foot-right,
+.penguin-laptop-group {
+  transition: transform 0.22s ease;
+}
+
+.penguin-body-group {
+  transform-origin: 100px 140px;
+}
+
+.penguin-head-group {
+  transform-origin: 100px 72px;
+}
+
+.penguin-flipper-left {
+  transform-origin: 54px 96px;
+}
+
+.penguin-flipper-right {
+  transform-origin: 146px 96px;
+}
+
+.penguin-foot-left {
+  transform-origin: 76px 186px;
+}
+
+.penguin-foot-right {
+  transform-origin: 124px 186px;
+}
+
+.penguin-laptop-group {
+  transform-origin: 100px 124px;
+}
+
+/* Idle gentle breathing */
+.penguin-actor[data-state="idle"] .penguin-stage {
+  animation: penguin-breathe 3s ease-in-out infinite;
+}
+
+/* Walking waddle */
+.penguin-actor[data-state="walking"] .penguin-stage {
+  animation: penguin-waddle-body 0.48s ease-in-out infinite;
+}
+
+.penguin-actor[data-state="walking"] .penguin-foot-left {
+  animation: penguin-step-left 0.48s ease-in-out infinite;
+}
+
+.penguin-actor[data-state="walking"] .penguin-foot-right {
+  animation: penguin-step-right 0.48s ease-in-out infinite;
+}
+
+.penguin-actor[data-state="walking"] .penguin-flipper-left {
+  animation: penguin-arm-left 0.48s ease-in-out infinite;
+}
+
+.penguin-actor[data-state="walking"] .penguin-flipper-right {
+  animation: penguin-arm-right 0.48s ease-in-out infinite;
+}
+
+/* Being carried pose */
+.penguin-actor[data-state="dragging"] .penguin-stage {
+  transform: translateY(-6px);
+}
+
+.penguin-actor[data-state="dragging"] .penguin-flipper-left {
+  animation: penguin-carry-left 0.34s ease-in-out infinite alternate;
+}
+
+.penguin-actor[data-state="dragging"] .penguin-flipper-right {
+  animation: penguin-carry-right 0.34s ease-in-out infinite alternate;
+}
+
+.penguin-actor[data-state="dragging"] .penguin-foot-left {
+  transform: translateY(5px) rotate(12deg);
+}
+
+.penguin-actor[data-state="dragging"] .penguin-foot-right {
+  transform: translateY(5px) rotate(-12deg);
+}
+
+/* Landing squash & bounce */
+.penguin-actor[data-state="landing"] .penguin-stage {
+  animation: penguin-land 0.34s cubic-bezier(0.22, 1.3, 0.36, 1) forwards;
+}
+
+/* Reactions */
+.penguin-actor[data-state="reacting"][data-reaction="wave"]
+  .penguin-flipper-right {
+  animation: penguin-wave 0.35s ease-in-out 4 alternate;
+}
+
+.penguin-actor[data-state="reacting"][data-reaction="wave"]
+  .penguin-head-group {
+  transform: rotate(-5deg);
+}
+
+.penguin-actor[data-state="reacting"][data-reaction="jump"] .penguin-stage {
+  animation: penguin-jump 0.65s cubic-bezier(0.28, 0.84, 0.42, 1) 2;
+}
+
+.penguin-actor[data-state="reacting"][data-reaction="spin"] .penguin-stage {
+  animation: penguin-spin 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+/* Sleeping / sitting pose */
+.penguin-actor[data-state="sleeping"] .penguin-stage {
+  animation: penguin-sleep-breathe 3.4s ease-in-out infinite;
+}
+
+/* Crying pose */
+.penguin-actor[data-state="crying"] .penguin-stage {
+  animation: penguin-cry-sob 0.36s ease-in-out infinite;
+}
+
+.penguin-actor[data-state="crying"] .penguin-head-group {
+  transform: translateY(4px) rotate(-4deg);
+}
+
+.penguin-actor[data-state="crying"] .penguin-flipper-left {
+  animation: penguin-cry-arm-left 0.36s ease-in-out infinite alternate;
+}
+
+.penguin-actor[data-state="crying"] .penguin-flipper-right {
+  animation: penguin-cry-arm-right 0.36s ease-in-out infinite alternate;
+}
+
+.penguin-tear-1,
+.penguin-tear-2 {
+  animation: penguin-tear-drop 0.8s ease-in infinite;
+}
+
+.penguin-tear-2 {
+  animation-delay: 0.25s;
+}
+
+.penguin-tear-3,
+.penguin-tear-4 {
+  animation: penguin-tear-drop 0.8s ease-in 0.4s infinite;
+}
+
+.penguin-actor[data-state="sleeping"] .penguin-head-group {
+  transform: translateY(8px) rotate(6deg);
+}
+
+.penguin-actor[data-state="sleeping"] .penguin-laptop-group {
+  transform: translateY(10px) scaleY(0.88);
+}
+
+.penguin-actor[data-state="sleeping"] .penguin-flipper-left {
+  transform: rotate(-8deg) translateY(6px);
+}
+
+.penguin-actor[data-state="sleeping"] .penguin-flipper-right {
+  transform: rotate(8deg) translateY(6px);
+}
+
+.penguin-actor[data-state="sleeping"] .penguin-foot-left {
+  transform: translate(-4px, -6px) rotate(-18deg);
+}
+
+.penguin-actor[data-state="sleeping"] .penguin-foot-right {
+  transform: translate(4px, -6px) rotate(18deg);
+}
+
+/* Floating Zzz */
+.penguin-zzz {
+  position: absolute;
+  top: -10px;
+  right: 2px;
+  pointer-events: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.penguin-zzz span {
+  display: inline-block;
+  opacity: 0;
+  animation: penguin-zzz-float 2.4s ease-in-out infinite;
+}
+
+.penguin-zzz span:nth-child(2) {
+  animation-delay: 0.6s;
+  font-size: 11px;
+}
+
+.penguin-zzz span:nth-child(3) {
+  animation-delay: 1.2s;
+  font-size: 9px;
+}
+
+/* Speech text (no box/outline) */
+.penguin-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  max-width: 210px;
+  width: max-content;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  color: #f7fbff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-shadow: 0 1px 6px rgba(4, 15, 30, 0.75);
+  pointer-events: none;
+  z-index: 2;
+  animation: penguin-bubble-in 0.2s ease-out;
+}
+
+html[data-theme="day"] .penguin-bubble {
+  color: #0b222e;
+  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.65);
+}
+
+.penguin-bubble[data-placement="below"] {
+  bottom: auto;
+  top: calc(100% + 8px);
+}
+
+/* Restore control */
+.penguin-restore-btn {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+
+.penguin-restore-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@keyframes penguin-breathe {
+  0%,
+  100% {
+    transform: scaleY(1) scaleX(1);
+  }
+  50% {
+    transform: scaleY(1.025) scaleX(0.985);
+  }
+}
+
+@keyframes penguin-waddle-body {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  25% {
+    transform: translateY(-4px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(0) rotate(4deg);
+  }
+  75% {
+    transform: translateY(-4px) rotate(0deg);
+  }
+}
+
+@keyframes penguin-step-left {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-10px) rotate(-14deg);
+  }
+  50% {
+    transform: translateY(0) rotate(4deg);
+  }
+}
+
+@keyframes penguin-step-right {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(0) rotate(0deg);
+  }
+  75% {
+    transform: translateY(-10px) rotate(14deg);
+  }
+}
+
+@keyframes penguin-arm-left {
+  0%,
+  100% {
+    transform: rotate(6deg);
+  }
+  50% {
+    transform: rotate(-10deg);
+  }
+}
+
+@keyframes penguin-arm-right {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes penguin-carry-left {
+  from {
+    transform: rotate(36deg) translateY(-4px);
+  }
+  to {
+    transform: rotate(62deg) translateY(-6px);
+  }
+}
+
+@keyframes penguin-carry-right {
+  from {
+    transform: rotate(-36deg) translateY(-4px);
+  }
+  to {
+    transform: rotate(-62deg) translateY(-6px);
+  }
+}
+
+@keyframes penguin-land {
+  0% {
+    transform: translateY(-10px) scaleX(0.92) scaleY(1.08);
+  }
+  45% {
+    transform: translateY(2px) scaleX(1.12) scaleY(0.86);
+  }
+  75% {
+    transform: translateY(-3px) scaleX(0.97) scaleY(1.03);
+  }
+  100% {
+    transform: translateY(0) scaleX(1) scaleY(1);
+  }
+}
+
+@keyframes penguin-wave {
+  from {
+    transform: rotate(-105deg) translateY(-6px);
+  }
+  to {
+    transform: rotate(-138deg) translateY(-8px);
+  }
+}
+
+@keyframes penguin-jump {
+  0%,
+  100% {
+    transform: translateY(0) scaleX(1) scaleY(1);
+  }
+  15% {
+    transform: translateY(2px) scaleX(1.08) scaleY(0.9);
+  }
+  50% {
+    transform: translateY(-28px) scaleX(0.95) scaleY(1.06);
+  }
+  85% {
+    transform: translateY(2px) scaleX(1.06) scaleY(0.92);
+  }
+}
+
+@keyframes penguin-spin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.08) translateY(-10px);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes penguin-sleep-breathe {
+  0%,
+  100% {
+    transform: translateY(7px) scaleY(0.92) scaleX(1.04);
+  }
+  50% {
+    transform: translateY(7px) scaleY(0.95) scaleX(1.02);
+  }
+}
+
+@keyframes penguin-cry-sob {
+  0%,
+  100% {
+    transform: translate(0, 0) scaleY(0.96);
+  }
+  25% {
+    transform: translate(-2px, 2px) scaleY(0.93);
+  }
+  75% {
+    transform: translate(2px, 2px) scaleY(0.93);
+  }
+}
+
+@keyframes penguin-cry-arm-left {
+  from {
+    transform: rotate(35deg) translate(4px, -10px);
+  }
+  to {
+    transform: rotate(52deg) translate(6px, -14px);
+  }
+}
+
+@keyframes penguin-cry-arm-right {
+  from {
+    transform: rotate(-35deg) translate(-4px, -10px);
+  }
+  to {
+    transform: rotate(-52deg) translate(-6px, -14px);
+  }
+}
+
+@keyframes penguin-tear-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes penguin-zzz-float {
+  0% {
+    opacity: 0;
+    transform: translate(0, 6px) scale(0.75);
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(8px, -16px) scale(1.1);
+  }
+}
+
+@keyframes penguin-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 768px) {
+  .penguin-actor {
+    width: 66px;
+    height: 74px;
+  }
+
+  .penguin-shadow {
+    width: 38px;
+    height: 8px;
+  }
+
+  .penguin-bubble {
+    max-width: 175px;
+    font-size: 11.5px;
+    padding: 6px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .penguin-actor[data-state="idle"] .penguin-stage,
+  .penguin-actor[data-state="walking"] .penguin-stage,
+  .penguin-actor[data-state="walking"] .penguin-foot-left,
+  .penguin-actor[data-state="walking"] .penguin-foot-right,
+  .penguin-actor[data-state="walking"] .penguin-flipper-left,
+  .penguin-actor[data-state="walking"] .penguin-flipper-right,
+  .penguin-actor[data-state="dragging"] .penguin-flipper-left,
+  .penguin-actor[data-state="dragging"] .penguin-flipper-right,
+  .penguin-actor[data-state="landing"] .penguin-stage,
+  .penguin-actor[data-state="reacting"] .penguin-stage,
+  .penguin-actor[data-state="reacting"] .penguin-flipper-right,
+  .penguin-actor[data-state="sleeping"] .penguin-stage,
+  .penguin-actor[data-state="crying"] .penguin-stage,
+  .penguin-actor[data-state="crying"] .penguin-flipper-left,
+  .penguin-actor[data-state="crying"] .penguin-flipper-right,
+  .penguin-tear-1,
+  .penguin-tear-2,
+  .penguin-tear-3,
+  .penguin-tear-4,
+  .penguin-zzz span {
+    animation: none !important;
+  }
+
+  .penguin-flip,
+  .penguin-body-group,
+  .penguin-head-group,
+  .penguin-flipper-left,
+  .penguin-flipper-right,
+  .penguin-foot-left,
+  .penguin-foot-right,
+  .penguin-laptop-group {
+    transition: none !important;
+  }
+}
