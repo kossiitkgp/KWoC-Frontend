@@ -234,7 +234,7 @@ function StudentDashboard(): JSX.Element {
             <div className="stat-card">
               <h3>Languages Used</h3>
               <div className="languages-used">
-                {data.languages_used.length === 0
+                {languagesUsed.length === 0
                   ? "None"
                   : languagesUsed
                       .map((l) => getLanguage(l!)!)

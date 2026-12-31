@@ -59,6 +59,21 @@ const languages: Language[] = [
     extensions: ["rs"],
     color: "#dea584",
   },
+  {
+    name: "PHP",
+    extensions: ["php", "phtml"],
+    color: "#4F5D95",
+  },
+  {
+    name: "Dart",
+    extensions: ["dart"],
+    color: "#00B4AB",
+  },
+  {
+    name: "Markdown",
+    extensions: ["md", "markdown", "mdx"],
+    color: "#083FA1",
+  },
 ];
 
 export type Language = {
