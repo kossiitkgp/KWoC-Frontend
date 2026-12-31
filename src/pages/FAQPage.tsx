@@ -5,6 +5,22 @@ import arrowUpIcon from "../assets/arrowup.svg";
 import arrowDownIcon from "../assets/arrowdown.svg";
 import "../styles/faq.css";
 
+function extractReadableText(html: string): string {
+  const normalizedHtml = html.replace(/<br\s*\/?>/gi, " ");
+  if (typeof DOMParser !== "undefined") {
+    const doc = new DOMParser().parseFromString(normalizedHtml, "text/html");
+    return (doc.body.textContent ?? "").replace(/\s+/g, " ").trim();
+  }
+  return normalizedHtml.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+const SEARCHABLE_FAQS = FAQs.map((faq) => ({
+  faq,
+  searchableText: [faq.question, ...faq.answer.map(extractReadableText)]
+    .join(" ")
+    .toLowerCase(),
+}));
+
 function SnowflakeIcon() {
   return (
     <img
@@ -29,10 +45,13 @@ function ChevronIcon({ open }: { open: boolean }) {
 
 function FAQPage() {
   const [searchTerm, setSearchTerm] = useState("");
+  const normalizedQuery = searchTerm.trim().toLowerCase();
 
-  const filteredFaqs = FAQs.filter((faq) =>
-    faq.question.toLowerCase().includes(searchTerm.toLowerCase()),
-  );
+  const filteredFaqs = normalizedQuery
+    ? SEARCHABLE_FAQS.filter(({ searchableText }) =>
+        searchableText.includes(normalizedQuery),
+      ).map(({ faq }) => faq)
+    : FAQs;
 
   return (
     <div className="faqPage">
@@ -61,6 +80,7 @@ function FAQPage() {
           <input
             type="text"
             placeholder="Search FAQs..."
+            aria-label="Search FAQs"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="faqSearch"
