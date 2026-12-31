@@ -116,6 +116,10 @@ export interface IEndpointTypes {
     request: null;
     response: IHTTPMessage;
   };
+  [route: `project/${number}/unapprove`]: {
+    request: null;
+    response: IHTTPMessage;
+  };
 }
 
 export interface IMentor {

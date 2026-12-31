@@ -20,6 +20,11 @@
     flex-direction: column;
     gap: 1rem;
 
+    & > h2 {
+      margin: 0;
+      color: var(--accent);
+    }
+
     & .project-card {
       padding: 20px;
       border-radius: 12px;
