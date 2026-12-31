@@ -1,8 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import "../styles/projects.css";
 import { IProject } from "../util/types";
 import { makeRequest } from "../util/backend";
-import { FaSearch, FaTimes, FaUsers } from "react-icons/fa";
+import {
+  FaCheck,
+  FaSearch,
+  FaShareAlt,
+  FaTimes,
+  FaUsers,
+} from "react-icons/fa";
 import Button from "../components/Button";
 
 const PROJECTS_STARTED = import.meta.env.VITE_PROJECTS_STARTED === "true";
@@ -15,6 +22,7 @@ function Projects() {
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState<string>("All");
+  const [copiedProjectId, setCopiedProjectId] = useState<number | null>(null);
 
   useEffect(() => {
     async function fetchProjects() {
@@ -90,6 +98,26 @@ function Projects() {
   const handleResetFilters = () => {
     setSearchQuery("");
     setSelectedTag("All");
+  };
+
+  const handleShareProject = async (projectId: number) => {
+    const shareUrl = `${window.location.origin}/project/${projectId}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = shareUrl;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
+    setCopiedProjectId(projectId);
+    window.setTimeout(() => {
+      setCopiedProjectId((current) => (current === projectId ? null : current));
+    }, 2000);
   };
 
   return (
@@ -171,7 +199,14 @@ function Projects() {
                 <div className="projects-list">
                   {filteredProjects.map((project) => (
                     <div key={project.id} className="project-item">
-                      <h2>{project.name}</h2>
+                      <h2>
+                        <Link
+                          to={`/project/${project.id}`}
+                          className="project-title-link"
+                        >
+                          {project.name}
+                        </Link>
+                      </h2>
                       <p className="description">{project.description}</p>
                       <div className="mentors">
                         <div className="mentor">
@@ -242,6 +277,24 @@ function Projects() {
                             Communication Channel
                           </Button>
                         </a>
+                        <button
+                          type="button"
+                          className={`share-btn ${copiedProjectId === project.id ? "copied" : ""}`}
+                          onClick={() => handleShareProject(project.id)}
+                          aria-label={`Copy share link for ${project.name}`}
+                        >
+                          {copiedProjectId === project.id ? (
+                            <>
+                              <FaCheck aria-hidden="true" />
+                              <span>Link Copied!</span>
+                            </>
+                          ) : (
+                            <>
+                              <FaShareAlt aria-hidden="true" />
+                              <span>Share</span>
+                            </>
+                          )}
+                        </button>
                       </div>
                     </div>
                   ))}
