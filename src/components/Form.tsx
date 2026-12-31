@@ -6,6 +6,7 @@ import Button from "./Button";
 interface IObject<T> {
   [name: string]: T;
 }
+
 type MappedObject<S, T> = {
   [Property in keyof S]: T;
 };
@@ -20,49 +21,47 @@ interface IFormProps<S extends InputSettings> {
   info: string | null;
   disabled?: boolean;
   loading?: boolean;
-  staticMessage?: string | ReactNode; // New prop for a static warning message
+  staticMessage?: string | ReactNode;
   submitWithoutChange?: boolean;
   onSubmit: (responses: Responses<S>) => Promise<boolean>;
   onCancel?: (responses: Responses<S>) => void;
 }
 
 function Form<S extends InputSettings>(props: IFormProps<S>) {
-  const inputProps: IObject<IFormInputProps> = {};
-  const default_responses: Responses<S> = {} as Responses<S>;
-
-  const [responses, setResponses] = useState<Responses<S>>(default_responses);
-  const [responsesChanged, setResponsesChanged] = useState(false);
-  const inputs: ReactNode[] = [];
-
-  const disabled = props.disabled ?? false;
+  const defaultResponses: Responses<S> = {} as Responses<S>;
 
   for (const name in props.fields) {
-    inputProps[name] = {
+    defaultResponses[name] = props.fields[name].defaultValue ?? "";
+  }
+
+  // Initialise every field instead of starting with an empty object.
+  const [responses, setResponses] = useState<Responses<S>>(
+    () => ({ ...defaultResponses }),
+  );
+
+  // Determine whether any field differs from its original value.
+  const responsesChanged = Object.keys(defaultResponses).some(
+    (name) => responses[name] !== defaultResponses[name],
+  );
+
+  const inputs: ReactNode[] = [];
+  const disabled = props.disabled ?? false;
+  const formRef = useRef<HTMLFormElement>(null);
+
+  for (const name in props.fields) {
+    const inputProps: IFormInputProps = {
       ...props.fields[name],
       onChange: (value) => {
-        const newResponses = {
-          ...responses,
+        setResponses((previousResponses) => ({
+          ...previousResponses,
           [name]: value,
-        };
-
-        setResponses(newResponses);
-
-        for (const name in newResponses) {
-          if (newResponses[name] !== default_responses[name]) {
-            setResponsesChanged(true);
-            return;
-          }
-        }
-
-        setResponsesChanged(false);
+        }));
       },
       disabled,
     };
 
-    default_responses[name] = inputProps[name].defaultValue ?? "";
-    inputs.push(<FormInput key={name} {...inputProps[name]} />);
+    inputs.push(<FormInput key={name} {...inputProps} />);
   }
-  const formRef = useRef<HTMLFormElement>(null);
 
   return (
     <div className="centered-container">
@@ -71,28 +70,39 @@ function Form<S extends InputSettings>(props: IFormProps<S>) {
           ref={formRef}
           onSubmit={async (e) => {
             e.preventDefault();
+
             if (!formRef.current) return;
+
             if (!formRef.current.checkValidity()) {
               formRef.current.reportValidity();
               return;
             }
-            if ((responsesChanged || props.submitWithoutChange) && !disabled) {
+
+            if (
+              (responsesChanged || props.submitWithoutChange) &&
+              !disabled
+            ) {
               const isOk = await props.onSubmit(responses);
-              setResponsesChanged(!isOk);
+
+              if (isOk) {
+                setResponses({ ...defaultResponses });
+              }
             }
           }}
         >
           <h1 className="form-header">{props.title}</h1>
+
           {props.error && (
             <p className="text-red-500 text-center">{props.error}</p>
           )}
+
           {props.info && (
             <p className="text-primary text-center">{props.info}</p>
           )}
 
           {props.staticMessage && (
             <p className="flex-center">
-              {typeof props.staticMessage == "string" && (
+              {typeof props.staticMessage === "string" && (
                 <span className="h-full">
                   <RiErrorWarningFill className="icon-size" />
                 </span>
@@ -100,19 +110,23 @@ function Form<S extends InputSettings>(props: IFormProps<S>) {
               <span className="text-gray-300">{props.staticMessage}</span>
             </p>
           )}
-          <div className="inputs">{Object.values(inputs)}</div>
+
+          <div className="inputs">{inputs}</div>
+
           <div className="button-container">
             <div className="mb-2 text-center">
               <Button
                 type="submit"
                 className="blue"
                 disabled={
-                  (!responsesChanged && !props.submitWithoutChange) || disabled
+                  (!responsesChanged && !props.submitWithoutChange) ||
+                  disabled
                 }
               >
                 Submit
               </Button>
             </div>
+
             {props.onCancel !== undefined && (
               <div className="mb-2 text-center">
                 <Button
@@ -143,6 +157,7 @@ interface IInputFields {
 interface IFormInputProps extends IInputFields {
   onChange: (value: string) => void;
 }
+
 function FormInput(props: IFormInputProps) {
   return (
     <label className="form-label">
