@@ -12,34 +12,39 @@ function RegForm({ isStudent }: { isStudent: boolean }) {
   const [loading, setLoading] = useState<boolean>(false);
 
   const userType = isStudent ? "student" : "mentor";
-
-  const [isRegistering, setIsRegistering] = useState(false);
+  const {
+    isAuthenticated,
+    isRegistered,
+    userData: authUserData,
+    onLogout,
+  } = authContext;
+  const isRegistering = !isRegistered;
   const registrationsOpen =
     import.meta.env.VITE_REGISTRATIONS_OPEN === "true" ||
     (!isStudent && import.meta.env.VITE_MENTOR_REG_OPEN === "true");
 
   useEffect(() => {
-    setIsRegistering(!authContext.isRegistered);
-
-    if (!authContext.isRegistered && !registrationsOpen) {
-      authContext.onLogout();
+    if (!isAuthenticated) {
       navigate("/");
       return;
     }
 
-    if (!authContext.isAuthenticated) {
-      navigate("/");
+    if (!isRegistered && !registrationsOpen) {
+      onLogout();
       return;
     }
-    if (authContext.userData.type !== userType) {
+
+    if (authUserData.type !== userType) {
       navigate("/");
-      return;
     }
   }, [
-    authContext.isAuthenticated,
-    authContext.isRegistered,
-    authContext.userData.type,
+    isAuthenticated,
+    isRegistered,
+    registrationsOpen,
+    authUserData.type,
     userType,
+    onLogout,
+    navigate,
   ]);
 
   const title = isRegistering
