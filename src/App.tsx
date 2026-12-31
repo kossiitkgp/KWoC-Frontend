@@ -20,6 +20,7 @@ const StudentDashboard = lazy(() => import("./pages/StudentDashboard"));
 const MentorDashboard = lazy(() => import("./pages/MentorDashboard"));
 const AdminDashboard = lazy(() => import("./pages/Admin"));
 const ProjectForm = lazy(() => import("./pages/ProjectForm"));
+const ProjectDetails = lazy(() => import("./pages/ProjectDetails"));
 
 const MENTOR_REG_OPEN = import.meta.env.VITE_MENTOR_REG_OPEN === "true";
 
@@ -93,7 +94,7 @@ function AppShell() {
             path={"/project/form/:id"}
             element={<ProjectForm isEditing={true} />}
           />
-
+          <Route path="/project/:id" element={<ProjectDetails />} />
           <Route path="/oauth" element={<OAuth />} />
         </Routes>
       </Suspense>
