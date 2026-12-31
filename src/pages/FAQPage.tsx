@@ -11,7 +11,10 @@ function extractReadableText(html: string): string {
     const doc = new DOMParser().parseFromString(normalizedHtml, "text/html");
     return (doc.body.textContent ?? "").replace(/\s+/g, " ").trim();
   }
-  return normalizedHtml.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  return normalizedHtml
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 const SEARCHABLE_FAQS = FAQs.map((faq) => ({
